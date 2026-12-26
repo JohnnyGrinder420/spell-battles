@@ -48,6 +48,9 @@
   .hoja button.suave { background: none; padding: 6px; }
   .hoja button:disabled { opacity: .5; }
   .hoja .nota { font-weight: 700; min-height: 1.4em; }
+  .hoja .codigo { margin: 0; font-size: 56px; font-weight: 800; letter-spacing: .16em; text-indent: .16em; text-align: center; line-height: 1.1; background: #fff; border: 2px solid #17353a; border-radius: 18px; padding: 10px 0; }
+  .hoja #sala_codigo { text-transform: uppercase; text-align: center; font-size: 28px; font-weight: 800; letter-spacing: .2em; }
+  .hoja .vista { display: grid; gap: 14px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -82,6 +85,33 @@
   <button id="llego_copiar">Copiar el reto</button>
   <button id="llego_aqui" class="otro">Pelear aquí mismo</button>
 </div></div>
+<div id="invitan" class="hoja" role="dialog" aria-labelledby="invitan_t" hidden><div>
+  <h2 id="invitan_t">Te esperan para pelear en vivo</h2>
+  <p class="codigo" id="invitan_codigo"></p>
+  <ol>
+    <li><span>Abre el juego desde su ícono: ahí están tus monedas y tus skins.</span></li>
+    <li><span>Entra a <b>Amigos</b> y toca <b>Jugar en vivo</b>.</span></li>
+    <li><span>Escribe este código y toca <b>Entrar</b>.</span></li>
+  </ol>
+  <button id="invitan_aqui" class="otro">Jugar aquí mismo</button>
+</div></div>
+<div id="sala" class="hoja arriba" role="dialog" aria-labelledby="sala_t" hidden><div>
+  <h2 id="sala_t"></h2>
+  <div class="vista" id="sala_datos">
+    <label>Tu nombre <input id="sala_nombre" maxlength="10" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+    <button id="sala_crear">Crear una sala</button>
+    <label>¿Tu amigo ya creó una? Escribe su código <input id="sala_codigo" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></label>
+    <button id="sala_entrar" class="otro">Entrar</button>
+  </div>
+  <div class="vista" id="sala_espera" hidden>
+    <p class="codigo" id="sala_letras"></p>
+    <p id="sala_que"></p>
+    <button id="sala_mandar">Mandar el código</button>
+    <button id="sala_copiar" class="otro">Copiar la invitación</button>
+  </div>
+  <p class="nota" id="sala_nota" role="status"></p>
+  <button class="suave" data-cerrar id="sala_salir">Volver al juego</button>
+</div></div>
 <div id="mandar" class="hoja arriba" role="dialog" aria-labelledby="mandar_t" hidden><div>
   <h2 id="mandar_t">Manda tu equipo</h2>
   <label>Tu nombre <input id="mandar_nombre" maxlength="10" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
@@ -99,6 +129,275 @@
   <button id="pegar_pelear" class="otro" disabled>Pelear</button>
   <button class="suave" data-cerrar>Volver al juego</button>
 </div></div>
+<script>
+'use strict';
+// Junta dos teléfonos en una sala con un código corto, para jugar en vivo.
+//
+// Los mensajes pasan cifrados por servidores públicos y gratuitos de MQTT (el código de la sala es la
+// clave, y nunca viaja). Se usan varios a la vez: con que uno funcione, alcanza. En paralelo se intenta
+// una conexión directa entre los teléfonos (WebRTC), que es más rápida; si se corta, siguen los servidores.
+//
+// Cada mensaje es {de, n, c, a, t, d}: de quién, su número, su lugar en la fila de los que no se pueden
+// perder (0 si da igual perderlo), hasta cuál de los del otro ya llegó, el tipo y el dato.
+const Sala = (() => {
+  const SERVIDORES = window.SALA_SERVIDORES || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // sin I ni O, que se confunden con números
+  const LARGO = 4, LATIDO = 1500, REPITE = 1000, AUSENTE = 6500;
+  const aBytes = new TextEncoder(), aTexto = new TextDecoder();
+  let s = null; // la sala abierta
+
+  // --- MQTT 3.1.1, solo lo que hace falta ---
+  const texto = (t) => { const b = aBytes.encode(t); return [b.length >> 8, b.length & 255, ...b]; };
+  function paquete(tipo, cuerpo) {
+    const largo = [];
+    let n = cuerpo.length;
+    do { let x = n % 128; n = n >> 7; largo.push(n ? x | 128 : x); } while (n);
+    const p = new Uint8Array(1 + largo.length + cuerpo.length);
+    p[0] = tipo;
+    p.set(largo, 1);
+    p.set(cuerpo, 1 + largo.length);
+    return p;
+  }
+  function servidor(url, tema, alLlegar, alCambiar) {
+    const yo = { url, listo: false, cerrar, publicar, revivir };
+    let ws = null, fin = false, intentos = 0, espera = 0, pulso = 0, visto = 0, resto = new Uint8Array(0);
+    function abrir() {
+      clearTimeout(espera);
+      if (fin) return;
+      const w = ws = new WebSocket(url, 'mqtt');
+      w.binaryType = 'arraybuffer';
+      const tope = setTimeout(() => { if (!yo.listo && w === ws) w.close(); }, 9000);
+      w.onopen = () => {
+        resto = new Uint8Array(0);
+        const id = 'sb' + azar(12);
+        w.send(paquete(0x10, [...texto('MQTT'), 4, 2, 0, 40, ...texto(id)]));
+      };
+      w.onmessage = (e) => {
+        visto = Date.now();
+        const b = new Uint8Array(e.data), todo = new Uint8Array(resto.length + b.length);
+        todo.set(resto);
+        todo.set(b, resto.length);
+        resto = todo;
+        for (;;) {
+          let largo = 0, i = 1, m = 1;
+          for (; ; i++, m *= 128) {
+            if (i >= resto.length) return;
+            largo += (resto[i] & 127) * m;
+            if (!(resto[i] & 128)) break;
+          }
+          const desde = i + 1;
+          if (resto.length < desde + largo) return;
+          atender(resto[0] >> 4, resto.subarray(desde, desde + largo), w);
+          resto = resto.slice(desde + largo);
+        }
+      };
+      w.onclose = w.onerror = () => {
+        if (w !== ws) return;
+        clearTimeout(tope);
+        clearInterval(pulso);
+        ws = null;
+        const antes = yo.listo;
+        yo.listo = false;
+        if (antes) { intentos = 0; alCambiar(); }
+        if (!fin) espera = setTimeout(abrir, Math.min(8000, 400 * 2 ** intentos++));
+      };
+    }
+    function atender(tipo, d, w) {
+      if (tipo === 2) { // aceptó la conexión
+        if (d[1] !== 0) return w.close();
+        w.send(paquete(0x82, [0, 1, ...texto(tema), 0]));
+        clearInterval(pulso);
+        pulso = setInterval(() => {
+          if (Date.now() - visto > 45000) return w.close();
+          w.send(paquete(0xC0, []));
+        }, 15000);
+      } else if (tipo === 9) { // ya escuchamos el tema
+        yo.listo = true;
+        intentos = 0;
+        alCambiar();
+      } else if (tipo === 3) {
+        const t = d[0] << 8 | d[1];
+        alLlegar(d.slice(2 + t));
+      }
+    }
+    function publicar(bytes) {
+      if (!yo.listo || ws.readyState !== 1) return false;
+      const t = texto(tema), c = new Uint8Array(t.length + bytes.length);
+      c.set(t);
+      c.set(bytes, t.length);
+      ws.send(paquete(0x30, c));
+      return true;
+    }
+    // Al volver de otra app la conexión puede estar muerta sin que nadie avise.
+    function revivir() {
+      if (fin) return;
+      if (!ws) { intentos = 0; abrir(); }
+      else if (yo.listo && Date.now() - visto > 20000) ws.close();
+    }
+    function cerrar() { fin = true; clearTimeout(espera); clearInterval(pulso); if (ws) ws.close(); }
+    abrir();
+    return yo;
+  }
+
+  function azar(n) { return Array.from(crypto.getRandomValues(new Uint8Array(n)), (x) => LETRAS[x % LETRAS.length]).join(''); }
+  const limpiar = (c) => String(c).toUpperCase().replace(/[^A-Z]/g, '');
+
+  /** Abre una sala. codigo: null para crearla. avisar(tipo, dato): 'red', 'entro', 'llena', 'version', 'ausente', 'volvio' o lo que mande el otro. */
+  async function abrir(codigo, perfil, avisar) {
+    cerrar();
+    const x = s = { anfitrion: !codigo, codigo: codigo ? limpiar(codigo) : azar(LARGO), perfil, avisar, yo: azar(8), otro: null, n: 0, fila: [], c: 0, esperado: 1, guardados: new Map(), vistos: new Set(),
+      servidores: [], ultimo: 0, falta: false, ida: 0, pc: null, dc: null, directo: 0, pruebas: 0, relojes: [] };
+    const base = await crypto.subtle.importKey('raw', aBytes.encode(x.codigo), 'PBKDF2', false, ['deriveBits']);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: aBytes.encode('spell-battles'), iterations: 60000 }, base, 384));
+    if (s !== x) return x.codigo;
+    x.clave = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    if (s !== x) return x.codigo;
+    const tema = 'spellb/' + Array.from(bits.slice(32), (b) => b.toString(16).padStart(2, '0')).join('');
+    x.servidores = SERVIDORES.map((u) => servidor(u, tema, (b) => descifrar(x, b), () => { if (s === x) x.avisar('red', x.servidores.filter((v) => v.listo).length); }));
+    x.relojes.push(setInterval(() => latir(x), LATIDO), setInterval(() => insistir(x), REPITE));
+    return x.codigo;
+  }
+
+  async function descifrar(x, b) {
+    try {
+      const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, x.clave, b.slice(12));
+      if (s === x) recibir(x, JSON.parse(aTexto.decode(claro)), false);
+    } catch (e) { /* no era para esta sala, o llegó roto */ }
+  }
+  async function porServidores(x, m) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, x.clave, aBytes.encode(JSON.stringify(m))));
+    const b = new Uint8Array(12 + c.length);
+    b.set(iv);
+    b.set(c, 12);
+    for (const v of x.servidores) v.publicar(b);
+  }
+  function soltar(x, m) {
+    m.a = x.esperado - 1;
+    const abierto = x.dc && x.dc.readyState === 'open';
+    if (abierto) { try { x.dc.send(JSON.stringify(m)); } catch (e) {} }
+    if (!abierto || Date.now() - x.directo > 3000 || m.t === 'sdp') porServidores(x, m);
+  }
+  function enviar(x, t, d, seguro) {
+    const m = { de: x.yo, n: ++x.n, c: 0, a: 0, t, d };
+    if (seguro) { m.c = ++x.c; x.fila.push(m); }
+    soltar(x, m);
+  }
+
+  function recibir(x, m, directo) {
+    if (!m || m.de === x.yo || (m.para && m.para !== x.yo)) return;
+    if (!x.otro) return presentar(x, m);
+    if (m.de !== x.otro) {
+      if (x.anfitrion && m.t === 'hola') porServidores(x, { de: x.yo, n: ++x.n, t: 'llena', para: m.de });
+      return;
+    }
+    x.ultimo = Date.now();
+    if (directo) x.directo = x.ultimo;
+    if (x.falta) { x.falta = false; x.avisar('volvio'); }
+    if (m.t === 'hola') return bienvenida(x); // no le llegó la respuesta: se repite
+    if (m.t === 'bienvenido' || x.vistos.has(m.n)) return;
+    x.vistos.add(m.n);
+    if (x.vistos.size > 600) x.vistos = new Set([...x.vistos].slice(-300));
+    x.fila = x.fila.filter((q) => q.c > (m.a || 0));
+    if (!m.c) return entregar(x, m);
+    if (m.c >= x.esperado) x.guardados.set(m.c, m);
+    let listos = [];
+    while (x.guardados.has(x.esperado)) {
+      listos.push(x.guardados.get(x.esperado));
+      x.guardados.delete(x.esperado++);
+    }
+    enviar(x, 'ok', 0, false);
+    for (const q of listos) { if (s !== x) return; entregar(x, q); }
+  }
+  const bienvenida = (x) => porServidores(x, { de: x.yo, n: ++x.n, t: 'bienvenido', para: x.otro, d: x.perfil });
+  function presentar(x, m) {
+    if (x.anfitrion ? m.t !== 'hola' : (m.t !== 'bienvenido' && m.t !== 'llena')) return;
+    if (m.t === 'llena') { cerrar(); return x.avisar('llena'); }
+    if (!m.d || m.d.v !== x.perfil.v) {
+      if (x.anfitrion) porServidores(x, { de: x.yo, n: ++x.n, t: 'bienvenido', para: m.de, d: x.perfil });
+      else cerrar();
+      return x.avisar('version');
+    }
+    x.otro = m.de;
+    x.ultimo = Date.now();
+    if (x.anfitrion) { bienvenida(x); llamar(x); }
+    x.avisar('entro', { ...m.d, anfitrion: x.anfitrion });
+  }
+
+  function entregar(x, m) {
+    if (m.t === 'ok') return;
+    if (m.t === 'late') return enviar(x, 'eco', m.d, false);
+    if (m.t === 'eco') { const v = performance.now() - m.d; x.ida = x.ida ? x.ida * 0.7 + v * 0.3 : v; return; }
+    if (m.t === 'sdp') return contestar(x, m.d);
+    if (m.t === 'adios') { const a = x.avisar; cerrar(); return a('adios'); }
+    x.avisar(m.t, m.d);
+  }
+  function latir(x) {
+    if (!x.otro) { if (!x.anfitrion) porServidores(x, { de: x.yo, n: ++x.n, t: 'hola', d: x.perfil }); return; }
+    enviar(x, 'late', performance.now(), false);
+    if (!x.falta && Date.now() - x.ultimo > AUSENTE) { x.falta = true; x.avisar('ausente'); }
+  }
+  function insistir(x) { if (x.otro) for (const m of x.fila.slice(0, 6)) soltar(x, m); }
+
+  // --- Conexión directa ---
+  function conexion(x) {
+    if (x.pc) x.pc.close();
+    const pc = x.pc = new RTCPeerConnection({ iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] });
+    const dc = x.dc = pc.createDataChannel('d', { negotiated: true, id: 0 });
+    dc.onopen = () => { x.directo = Date.now(); };
+    dc.onmessage = (e) => { if (s === x && x.dc === dc) { try { recibir(x, JSON.parse(e.data), true); } catch (err) { console.error(err); } } };
+    pc.onconnectionstatechange = () => {
+      if (s === x && x.pc === pc && pc.connectionState === 'failed' && x.anfitrion && x.pruebas < 4) setTimeout(() => { if (s === x && x.pc === pc) llamar(x); }, 4000);
+    };
+    return pc;
+  }
+  async function reunida(pc) { // espera a que el teléfono junte sus direcciones, pero no para siempre
+    if (pc.iceGatheringState !== 'complete') await new Promise((r) => { pc.addEventListener('icegatheringstatechange', () => pc.iceGatheringState === 'complete' && r()); setTimeout(r, 2500); });
+    return { type: pc.localDescription.type, sdp: pc.localDescription.sdp };
+  }
+  async function llamar(x) {
+    try {
+      x.pruebas++;
+      const pc = conexion(x);
+      await pc.setLocalDescription(await pc.createOffer());
+      const d = await reunida(pc);
+      if (s === x && x.pc === pc) enviar(x, 'sdp', d, true);
+    } catch (e) { /* sin conexión directa se sigue por los servidores */ }
+  }
+  async function contestar(x, d) {
+    try {
+      if (d.type === 'answer') return void await x.pc.setRemoteDescription(d);
+      const pc = conexion(x);
+      await pc.setRemoteDescription(d);
+      await pc.setLocalDescription(await pc.createAnswer());
+      const r = await reunida(pc);
+      if (s === x && x.pc === pc) enviar(x, 'sdp', r, true);
+    } catch (e) { /* igual que arriba */ }
+  }
+
+  function cerrar(despedirse) {
+    const x = s;
+    s = null;
+    if (!x) return;
+    x.relojes.forEach(clearInterval);
+    if (despedirse && x.otro) { s = x; enviar(x, 'adios', 0, false); s = null; }
+    setTimeout(() => { x.servidores.forEach((v) => v.cerrar()); if (x.pc) x.pc.close(); }, despedirse ? 600 : 0);
+  }
+  const volver = () => { if (s && !document.hidden) { s.servidores.forEach((v) => v.revivir()); latir(s); } };
+  document.addEventListener('visibilitychange', volver);
+  addEventListener('online', volver);
+  addEventListener('pagehide', () => { if (s && s.otro) enviar(s, 'late', performance.now(), false); });
+
+  return {
+    abrir, cerrar, limpiar, LARGO,
+    mandar: (t, d, seguro) => { if (s && s.otro) enviar(s, t, d, seguro); },
+    /** Milisegundos que tarda un mensaje en ir y volver. */
+    ida: () => (s ? s.ida : 0),
+    estado: () => s && { codigo: s.codigo, otro: !!s.otro, directo: !!(s.dc && s.dc.readyState === 'open'), servidores: s.servidores.filter((v) => v.listo).length, ida: Math.round(s.ida), porConfirmar: s.fila.length },
+  };
+})();
+
+</script>
 <script>
 const $ = (id) => document.getElementById(id);
 function avance(k) { $('avance').style.width = Math.max(4, k * 100) + '%'; }
@@ -119,10 +418,12 @@ function altoLibre() { return $('hueco').offsetHeight || innerHeight; }
 const esApple = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 // Si se abrió con el enlace de un reto, viene al final de la dirección. No viaja a ningún servidor.
 let enlace = /reto=/.test(location.hash) ? location.hash : '';
+let invitacion = codigoDelEnlace(); // o el código de una sala para jugar en vivo
 let visto = false;
 try { visto = !!localStorage.getItem('spell_battles_inicio'); } catch (e) {}
 if (esApple && !navigator.standalone) {
   if (enlace) $('llego').hidden = false;
+  else if (invitacion) { $('invitan_codigo').textContent = invitacion; $('invitan').hidden = false; }
   else if (!visto) $('inicio').hidden = false;
 }
 $('aqui').addEventListener('click', () => {
@@ -162,6 +463,8 @@ $('llego_aqui').addEventListener('click', () => {
   if (juegoListo) recibir(tomarEnlace());
 });
 addEventListener('hashchange', () => {
+  invitacion = codigoDelEnlace();
+  if (invitacion && juegoListo) return salaInvitacion(miNombre);
   if (!/reto=/.test(location.hash) || !juegoListo) return;
   enlace = location.hash;
   recibir(tomarEnlace());
@@ -174,7 +477,10 @@ function recibir(texto) {
   if (!problema) cerrarHojas();
 }
 function cerrarHojas() {
-  for (const h of ['mandar', 'pegar']) $(h).hidden = true;
+  for (const h of ['mandar', 'pegar', 'sala']) $(h).hidden = true;
+  clearInterval(relojSala);
+  const van = Sala.estado();
+  if (van && !van.otro) Sala.cerrar(); // canceló antes de que llegara su amigo
   if (document.activeElement) document.activeElement.blur();
   $('juego').focus();
 }
@@ -235,9 +541,123 @@ $('pegar_ya').addEventListener('click', async () => {
 $('pegar_texto').addEventListener('input', () => { $('pegar_pelear').disabled = !$('pegar_texto').value.trim(); });
 $('pegar_pelear').addEventListener('click', () => recibir($('pegar_texto').value));
 
+// --- Jugar en vivo. El juego llama a salaInvitacion, salaAbrir, salaMandar, salaCerrar y salaIda,
+// y deja puestas salaPerfil (cómo me ve el otro) y salaLlega (lo que pasa en la sala). ---
+let miNombre = '', relojSala = 0;
+function codigoDelEnlace() {
+  const m = /sala=([a-z]{4})/i.exec(location.hash);
+  if (!m) return '';
+  history.replaceState(null, '', location.pathname + location.search);
+  return m[1].toUpperCase();
+}
+function salaInvitacion(nombre) {
+  miNombre = nombre;
+  if (invitacion && $('invitan').hidden) salaAbrir(nombre);
+}
+$('invitan_aqui').addEventListener('click', () => {
+  $('invitan').hidden = true;
+  if (juegoListo) salaInvitacion(miNombre);
+});
+function salaAbrir(nombre) {
+  miNombre = nombre;
+  $('sala_nombre').value = nombre;
+  $('sala_codigo').value = invitacion;
+  invitacion = '';
+  salaFormulario('');
+  $('sala').hidden = false;
+}
+function salaFormulario(nota) {
+  clearInterval(relojSala);
+  $('sala_t').textContent = 'Jugar en vivo';
+  $('sala_datos').hidden = false;
+  $('sala_espera').hidden = true;
+  $('sala_salir').textContent = 'Volver al juego';
+  $('sala_nota').textContent = nota;
+}
+async function salaEntrar(codigo) {
+  const perfil = preguntar(window.salaPerfil, $('sala_nombre').value);
+  if (!perfil) {
+    $('sala_nota').textContent = 'Primero escribe tu nombre.';
+    return $('sala_nombre').focus();
+  }
+  miNombre = $('sala_nombre').value;
+  if (codigo !== null && Sala.limpiar(codigo).length !== Sala.LARGO) {
+    $('sala_nota').textContent = 'El código son 4 letras.';
+    return $('sala_codigo').focus();
+  }
+  if (document.activeElement) document.activeElement.blur();
+  sinDormir();
+  const desde = Date.now(), creo = codigo === null;
+  let red = 0;
+  $('sala_t').textContent = creo ? 'Tu sala' : 'Buscando la sala';
+  $('sala_letras').textContent = creo ? '····' : Sala.limpiar(codigo);
+  $('sala_que').textContent = creo ? 'Mándale este código a tu amigo y vuelve aquí. La pelea parte sola cuando entre.' : '';
+  $('sala_que').hidden = !creo;
+  $('sala_mandar').hidden = !creo || !navigator.share;
+  $('sala_copiar').hidden = !creo;
+  $('sala_copiar').className = navigator.share ? 'otro' : '';
+  $('sala_datos').hidden = true;
+  $('sala_espera').hidden = false;
+  $('sala_salir').textContent = 'Cancelar';
+  const contar = () => {
+    const van = Date.now() - desde;
+    $('sala_nota').textContent = !red ? (van > 12000 ? 'No hay conexión. Revisa tu internet.' : 'Conectando…')
+      : creo ? 'Esperando a tu amigo…' : van > 9000 ? 'Todavía no aparece. Revisa el código, y que tu amigo tenga el juego abierto en su sala.' : 'Buscando a tu amigo…';
+  };
+  clearInterval(relojSala);
+  relojSala = setInterval(contar, 1000);
+  contar();
+  try {
+    const letras = await Sala.abrir(codigo, { ...JSON.parse(perfil), v: '9f3cf857dc' }, (tipo, dato) => {
+      if (tipo === 'red') { red = dato; if (!$('sala').hidden) contar(); return; }
+      if (tipo === 'llena') return salaFormulario('En esa sala ya hay dos jugadores.');
+      if (tipo === 'version') {
+        Sala.cerrar(true);
+        return salaFormulario('Uno de los dos tiene una versión anterior del juego. Ciérrenlo por completo, ábranlo otra vez y prueben de nuevo.');
+      }
+      if (tipo === 'entro') cerrarHojas();
+      window.salaLlega(tipo, JSON.stringify(dato === undefined ? null : dato));
+    });
+    $('sala_letras').textContent = letras;
+  } catch (e) {
+    console.error(e);
+    salaFormulario('No se pudo abrir la sala. Prueba otra vez.');
+  }
+}
+$('sala_crear').addEventListener('click', () => salaEntrar(null));
+$('sala_entrar').addEventListener('click', () => salaEntrar($('sala_codigo').value));
+$('sala_codigo').addEventListener('keydown', (e) => { if (e.key === 'Enter') salaEntrar(e.target.value); });
+$('sala_nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+function invitar() {
+  const c = $('sala_letras').textContent;
+  return 'Te espero para pelear en vivo en Spell Battles. Código: ' + c + '\nAbre el juego, entra a Amigos, toca Jugar en vivo y escribe el código. Si no lo tienes, entra por aquí:\n'
+    + location.origin + location.pathname + '#sala=' + c;
+}
+$('sala_mandar').addEventListener('click', () => { navigator.share({ text: invitar() }).catch(() => {}); });
+$('sala_copiar').addEventListener('click', async () => {
+  $('sala_copiar').textContent = await copiar(invitar()) ? 'Copiada. Pégala en el chat' : 'No se pudo copiar';
+  setTimeout(() => { $('sala_copiar').textContent = 'Copiar la invitación'; }, 2500);
+});
+// Mientras hay una sala abierta, la pantalla no se apaga sola: al bloquearse el teléfono se corta la conexión.
+let pantalla = null, relojPantalla = 0;
+async function sinDormir() {
+  clearInterval(relojPantalla);
+  relojPantalla = setInterval(() => {
+    if (Sala.estado()) return;
+    clearInterval(relojPantalla);
+    if (pantalla) pantalla.release().catch(() => {});
+    pantalla = null;
+  }, 5000);
+  try { pantalla = await navigator.wakeLock.request('screen'); } catch (e) { /* no todos los teléfonos lo permiten */ }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Sala.estado()) sinDormir(); });
+function salaMandar(tipo, dato, seguro) { Sala.mandar(tipo, JSON.parse(dato), seguro); }
+function salaCerrar() { Sala.cerrar(true); }
+function salaIda() { return Sala.ida(); }
+
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
-<script src="index.js?v=8024ef798b"></script>
+<script src="index.js?v=9f3cf857dc"></script>
 <script>
 (async function () {
   if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
@@ -248,7 +668,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
     return fallo('Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.');
   }
   const bajar = async (que) => {
-    const r = await pedir(que + '?v=8024ef798b');
+    const r = await pedir(que + '?v=9f3cf857dc');
     if (!r.ok) throw new Error(que + ': ' + r.status);
     return r;
   };
