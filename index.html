@@ -50,6 +50,26 @@
   .hoja .vista { display: grid; gap: 14px; }
   [hidden] { display: none !important; }
 </style>
+<script>
+// Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
+// unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
+const VERSION = '4296b03e54', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+async function versionNueva() {
+  try {
+    const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
+    const v = r.ok ? (await r.text()).trim() : '';
+    return /^[0-9a-f]{10}$/.test(v) && v !== VERSION ? v : '';
+  } catch (e) { return ''; }
+}
+// Pedir la página con otra dirección evita la copia guardada. "hash" es lo que hay que conservar: un reto o una sala.
+function ponerAlDia(v, hash) { location.replace(location.pathname + '?v=' + v + hash); }
+let empezo = false; // ya se ve el juego: desde ahí nunca se cambia sola en plena partida
+versionNueva().then((v) => { if (v && v !== PEDIDA && !empezo) ponerAlDia(v, location.hash); });
+if (PEDIDA) {
+  history.replaceState(null, '', location.pathname + location.hash);
+  fetch('./', { cache: 'reload' }).catch(() => {}); // la próxima vez abre directo la nueva
+}
+</script>
 </head>
 <body>
 <div id="hueco"></div>
@@ -129,11 +149,11 @@
   <svg class="grieta b" viewBox="117 0 156 625" preserveAspectRatio="none" aria-hidden="true"></svg>
   <svg class="grieta c" viewBox="117 0 156 625" preserveAspectRatio="none" aria-hidden="true"></svg>
   <div class="centro">
-    <div class="figura carbon" data-de="carga/carbon.webp?v=174b94ad87"></div>
-    <div class="figura rafaga" data-de="carga/rafaga.webp?v=174b94ad87"></div>
+    <div class="figura carbon" data-de="carga/carbon.webp?v=4296b03e54"></div>
+    <div class="figura rafaga" data-de="carga/rafaga.webp?v=4296b03e54"></div>
     <div class="onda"></div><div class="onda dos"></div><div class="luz"></div>
-    <div class="figura chispa" data-de="carga/chispa.webp?v=174b94ad87"></div>
-    <div class="figura geoda" data-de="carga/geoda.webp?v=174b94ad87"></div>
+    <div class="figura chispa" data-de="carga/chispa.webp?v=4296b03e54"></div>
+    <div class="figura geoda" data-de="carga/geoda.webp?v=4296b03e54"></div>
   </div>
   <div class="suelo"></div>
   <div id="brasas"></div>
@@ -174,6 +194,7 @@ function cargaLista() {
   const c = document.getElementById('carga');
   if (!c || c.classList.contains('fuera')) return;
   avance(1);
+  empezo = true;
   c.classList.add('fuera');
   document.documentElement.style.background = document.body.style.background = '#0d3034';
   const juego = document.getElementById('juego');
@@ -774,12 +795,17 @@ async function salaEntrar(codigo, copas = false) {
   relojSala = setInterval(contar, 1000);
   contar();
   try {
-    const letras = await Sala.abrir(codigo, { ...JSON.parse(perfil), v: '174b94ad87' }, (tipo, dato) => {
+    const letras = await Sala.abrir(codigo, { ...JSON.parse(perfil), v: VERSION }, (tipo, dato) => {
       if (tipo === 'red') { red = dato; if (!$('sala').hidden) contar(); return; }
       if (tipo === 'llena') return salaFormulario('En esa sala ya hay dos jugadores.');
       if (tipo === 'version') {
         Sala.cerrar(true);
-        return salaFormulario('Uno de los dos tiene una versión anterior del juego. Ciérrenlo por completo, ábranlo otra vez y prueben de nuevo.');
+        salaFormulario('Tu amigo tiene una versión anterior del juego. Que lo cierre por completo y lo abra otra vez.');
+        return void versionNueva().then((v) => {
+          if (!v) return;
+          $('sala_nota').textContent = 'Hay una versión nueva del juego. Poniéndolo al día…';
+          setTimeout(() => ponerAlDia(v, creo ? '' : '#sala=' + Sala.limpiar(codigo)), 1200);
+        });
       }
       if (tipo === 'entro') cerrarHojas();
       window.salaLlega(tipo, JSON.stringify(dato === undefined ? null : dato));
@@ -824,7 +850,7 @@ function salaIda() { return Sala.ida(); }
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
-<script src="index.js?v=174b94ad87"></script>
+<script src="index.js?v=4296b03e54"></script>
 <script>
 (async function () {
   if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
@@ -835,7 +861,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
     return fallo('Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.');
   }
   const bajar = async (que) => {
-    const r = await pedir(que + '?v=174b94ad87');
+    const r = await pedir(que + '?v=' + VERSION);
     if (!r.ok) throw new Error(que + ': ' + r.status);
     return r;
   };
