@@ -578,9 +578,9 @@ const InternalConfig = function (initConfig) { // eslint-disable-line no-unused-
 				if (!path.startsWith('godot.')) {
 					return path;
 				} else if (path.endsWith('.audio.worklet.js')) {
-					return `${loadPath}.audio.worklet.js?v=9d2d3ac791`;
+					return `${loadPath}.audio.worklet.js?v=23b1d6a51d`;
 				} else if (path.endsWith('.audio.position.worklet.js')) {
-					return `${loadPath}.audio.position.worklet.js?v=9d2d3ac791`;
+					return `${loadPath}.audio.position.worklet.js?v=23b1d6a51d`;
 				} else if (path.endsWith('.js')) {
 					return `${loadPath}.js`;
 				} else if (path in gdext) {
