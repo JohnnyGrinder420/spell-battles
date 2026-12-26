@@ -31,14 +31,23 @@
   .barra { width: min(260px, 70vw); height: 16px; border-radius: 8px; background: #0d3034; overflow: hidden; }
   .barra i { display: block; height: 100%; width: 4%; border-radius: 8px; background: #ffd23f; transition: width .2s; }
   button { font: inherit; font-size: 19px; font-weight: 700; color: #17353a; background: #ffd23f; border: 0; border-radius: 16px; padding: 14px 28px; }
-  #inicio { position: fixed; inset: 0; z-index: 2; display: grid; align-items: end; padding: calc(16px + var(--sup)) 16px calc(16px + var(--inf)); background: #0a1f22cc; }
-  #inicio > div { background: #f6ead0; color: #17353a; border-radius: 26px; padding: 24px 22px 20px; display: grid; gap: 14px; max-width: 420px; width: 100%; box-sizing: border-box; margin: 0 auto; }
-  #inicio h2 { margin: 0; font-size: 25px; line-height: 1.15; }
-  #inicio p { max-width: none; }
-  #inicio ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; counter-reset: n; }
-  #inicio li { counter-increment: n; display: grid; grid-template-columns: 32px 1fr; gap: 12px; font-size: 17px; line-height: 1.35; }
-  #inicio li::before { content: counter(n); height: 32px; border-radius: 50%; background: #17353a; color: #ffd23f; font-weight: 800; display: grid; place-content: center; }
-  #inicio svg { width: 19px; height: 22px; vertical-align: -4px; margin: 0 1px; }
+  .hoja { position: fixed; inset: 0; z-index: 2; display: grid; align-items: end; padding: calc(16px + var(--sup)) 16px calc(16px + var(--inf)); background: #0a1f22cc; }
+  .hoja > div { background: #f6ead0; color: #17353a; border-radius: 26px; padding: 24px 22px 20px; display: grid; gap: 14px; max-width: 420px; width: 100%; box-sizing: border-box; margin: 0 auto; }
+  .hoja h2 { margin: 0; font-size: 25px; line-height: 1.15; }
+  .hoja p { max-width: none; }
+  .hoja ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; counter-reset: n; }
+  .hoja li { counter-increment: n; display: grid; grid-template-columns: 32px 1fr; gap: 12px; font-size: 17px; line-height: 1.35; }
+  .hoja li::before { content: counter(n); height: 32px; border-radius: 50%; background: #17353a; color: #ffd23f; font-weight: 800; display: grid; place-content: center; }
+  .hoja svg { width: 19px; height: 22px; vertical-align: -4px; margin: 0 1px; }
+  /* Con el teclado abierto, lo de abajo queda tapado: los cuadros para escribir van arriba. */
+  .hoja.arriba { align-items: start; }
+  .hoja label { display: grid; gap: 6px; font-size: 16px; font-weight: 700; }
+  .hoja input, .hoja textarea { font: inherit; font-size: 20px; font-weight: 600; color: #17353a; background: #fff; border: 2px solid #17353a; border-radius: 14px; padding: 11px 14px; width: 100%; box-sizing: border-box; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  .hoja textarea { font-size: 16px; font-weight: 500; height: 92px; resize: none; }
+  .hoja button.otro { background: #4fb3bf; }
+  .hoja button.suave { background: none; padding: 6px; }
+  .hoja button:disabled { opacity: .5; }
+  .hoja .nota { font-weight: 700; min-height: 1.4em; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -52,7 +61,7 @@
   <p id="texto">Cargando el juego. La primera vez pesa unos 10 MB.</p>
   <button id="otra" hidden>Intentar otra vez</button>
 </div>
-<div id="inicio" role="dialog" aria-labelledby="inicio_t" hidden><div>
+<div id="inicio" class="hoja" role="dialog" aria-labelledby="inicio_t" hidden><div>
   <h2 id="inicio_t">Agrégalo a tu pantalla de inicio</h2>
   <p>Así se abre como una app y tus monedas quedan guardadas. Hazlo antes de jugar: lo que ganes en esta página no pasa al ícono.</p>
   <ol>
@@ -61,6 +70,34 @@
     <li><span>Abre el juego desde su ícono.</span></li>
   </ol>
   <button id="aqui">Jugar aquí por ahora</button>
+</div></div>
+<div id="llego" class="hoja" role="dialog" aria-labelledby="llego_t" hidden><div>
+  <h2 id="llego_t">Te mandaron un reto</h2>
+  <p>Juégalo desde el ícono de Spell Battles: ahí están tus monedas y tus skins.</p>
+  <ol>
+    <li><span>Toca <b>Copiar el reto</b>, aquí abajo.</span></li>
+    <li><span>Abre el juego desde su ícono. Si todavía no lo tienes, toca Compartir <svg viewBox="0 0 19 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 14V2M5.500 5.500 9.500 1.500l4 4M5 9H2.500v11.500h14V9H14"/></svg> y elige <b>Agregar a Inicio</b>.</span></li>
+    <li><span>Entra a <b>Amigos</b> y toca <b>Pegar un reto</b>.</span></li>
+  </ol>
+  <button id="llego_copiar">Copiar el reto</button>
+  <button id="llego_aqui" class="otro">Pelear aquí mismo</button>
+</div></div>
+<div id="mandar" class="hoja arriba" role="dialog" aria-labelledby="mandar_t" hidden><div>
+  <h2 id="mandar_t">Manda tu equipo</h2>
+  <label>Tu nombre <input id="mandar_nombre" maxlength="10" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+  <p>Tu amigo verá tu nombre, tu arena, tus skins y el equipo de tu última partida.</p>
+  <button id="mandar_ya">Enviar</button>
+  <button id="mandar_copiar" class="otro">Copiar el mensaje</button>
+  <p class="nota" id="mandar_nota" role="status"></p>
+  <button class="suave" data-cerrar>Volver al juego</button>
+</div></div>
+<div id="pegar" class="hoja arriba" role="dialog" aria-labelledby="pegar_t" hidden><div>
+  <h2 id="pegar_t">Pega el reto</h2>
+  <button id="pegar_ya">Pegar</button>
+  <textarea id="pegar_texto" aria-label="El mensaje con el reto" placeholder="También puedes mantener el dedo aquí y elegir Pegar." autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <p class="nota" id="pegar_nota" role="status"></p>
+  <button id="pegar_pelear" class="otro" disabled>Pelear</button>
+  <button class="suave" data-cerrar>Volver al juego</button>
 </div></div>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -80,16 +117,127 @@ function altoLibre() { return $('hueco').offsetHeight || innerHeight; }
 
 // En iPhone y iPad conviene jugar desde el ícono: Safari borra lo guardado si pasan días sin abrir la página.
 const esApple = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+// Si se abrió con el enlace de un reto, viene al final de la dirección. No viaja a ningún servidor.
+let enlace = /reto=/.test(location.hash) ? location.hash : '';
 let visto = false;
 try { visto = !!localStorage.getItem('spell_battles_inicio'); } catch (e) {}
-if (esApple && !navigator.standalone && !visto) $('inicio').hidden = false;
+if (esApple && !navigator.standalone) {
+  if (enlace) $('llego').hidden = false;
+  else if (!visto) $('inicio').hidden = false;
+}
 $('aqui').addEventListener('click', () => {
   $('inicio').hidden = true;
   try { localStorage.setItem('spell_battles_inicio', '1'); } catch (e) {}
 });
+
+// --- Retos entre amigos. El juego (vista/puente.gd) llama a retoDelEnlace, retoEnviar y retoPegar,
+// y deja puestas retoFirmar y retoLeer, que contestan en retoRespuesta. ---
+let juegoListo = false, saludo = '';
+function preguntar(que, dato) { window.retoRespuesta = ''; que(dato); return String(window.retoRespuesta || ''); }
+async function copiar(texto) {
+  try { await navigator.clipboard.writeText(texto); return true; } catch (e) {}
+  const t = document.createElement('textarea');
+  t.value = texto;
+  document.body.append(t);
+  t.select();
+  const bien = document.execCommand('copy');
+  t.remove();
+  return bien;
+}
+function tomarEnlace() {
+  const e = enlace;
+  enlace = '';
+  if (e) history.replaceState(null, '', location.pathname + location.search);
+  return e;
+}
+function retoDelEnlace() {
+  juegoListo = true;
+  return $('llego').hidden ? tomarEnlace() : '';
+}
+$('llego_copiar').addEventListener('click', async () => {
+  $('llego_copiar').textContent = await copiar(location.origin + location.pathname + enlace) ? 'Copiado. Ahora abre el ícono' : 'No se pudo copiar';
+});
+$('llego_aqui').addEventListener('click', () => {
+  $('llego').hidden = true;
+  if (juegoListo) recibir(tomarEnlace());
+});
+addEventListener('hashchange', () => {
+  if (!/reto=/.test(location.hash) || !juegoListo) return;
+  enlace = location.hash;
+  recibir(tomarEnlace());
+});
+// Entrega un texto al juego. Si no era un reto, lo dice en el cuadro de pegar.
+function recibir(texto) {
+  const problema = preguntar(window.retoLeer, texto);
+  $('pegar').hidden = !problema;
+  $('pegar_nota').textContent = problema;
+  if (!problema) cerrarHojas();
+}
+function cerrarHojas() {
+  for (const h of ['mandar', 'pegar']) $(h).hidden = true;
+  if (document.activeElement) document.activeElement.blur();
+  $('juego').focus();
+}
+for (const b of document.querySelectorAll('[data-cerrar]')) b.addEventListener('click', cerrarHojas);
+// Al abrir el teclado, el iPhone corre la página hacia arriba y a veces la deja ahí.
+addEventListener('focusout', () => scrollTo(0, 0));
+
+function retoEnviar(nombre, frase) {
+  saludo = frase;
+  $('mandar_nombre').value = nombre;
+  $('mandar_nota').textContent = '';
+  $('mandar_ya').hidden = !navigator.share;
+  $('mandar_copiar').className = navigator.share ? 'otro' : '';
+  $('mandar').hidden = false;
+}
+function mensaje() {
+  const codigo = preguntar(window.retoFirmar, $('mandar_nombre').value);
+  if (!codigo) {
+    $('mandar_nota').textContent = 'Primero escribe tu nombre.';
+    $('mandar_nombre').focus();
+    return '';
+  }
+  $('mandar_nota').textContent = '';
+  return saludo + '\nSi ya tienes el juego en tu pantalla de inicio, copia este mensaje entero y pégalo en Amigos. Si no, abre el enlace:\n'
+    + location.origin + location.pathname + '#reto=' + codigo;
+}
+$('mandar_ya').addEventListener('click', async () => {
+  const text = mensaje();
+  if (!text) return;
+  try {
+    await navigator.share({ text });
+    cerrarHojas();
+  } catch (e) {
+    if (e.name !== 'AbortError') $('mandar_nota').textContent = 'No se pudo abrir el menú. Usa Copiar el mensaje.';
+  }
+});
+$('mandar_copiar').addEventListener('click', async () => {
+  const text = mensaje();
+  if (text) $('mandar_nota').textContent = await copiar(text) ? 'Copiado. Pégalo en el chat con tu amigo.' : 'No se pudo copiar.';
+});
+$('mandar_nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+
+function retoPegar() {
+  $('pegar_texto').value = '';
+  $('pegar_nota').textContent = '';
+  $('pegar_pelear').disabled = true;
+  $('pegar').hidden = false;
+}
+$('pegar_ya').addEventListener('click', async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    $('pegar_texto').value = t;
+    recibir(t);
+  } catch (e) {
+    $('pegar_nota').textContent = 'Mantén el dedo sobre el cuadro blanco y elige Pegar.';
+  }
+});
+$('pegar_texto').addEventListener('input', () => { $('pegar_pelear').disabled = !$('pegar_texto').value.trim(); });
+$('pegar_pelear').addEventListener('click', () => recibir($('pegar_texto').value));
+
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
-<script src="index.js?v=05d2f9630a"></script>
+<script src="index.js?v=cb6853cf89"></script>
 <script>
 (async function () {
   if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
@@ -100,7 +248,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
     return fallo('Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.');
   }
   const bajar = async (que) => {
-    const r = await pedir(que + '?v=05d2f9630a');
+    const r = await pedir(que + '?v=cb6853cf89');
     if (!r.ok) throw new Error(que + ': ' + r.status);
     return r;
   };
