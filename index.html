@@ -13,8 +13,8 @@
 <meta property="og:title" content="Spell Battles">
 <meta property="og:description" content="Junta tu equipo, enciende hechizos y gana la batalla.">
 <meta property="og:image" content="https://johnnygrinder420.github.io/spell-battles/icono_512.png">
-<link rel="apple-touch-icon" href="icono_180.png">
-<link rel="icon" type="image/png" href="icono_192.png">
+<link rel="apple-touch-icon" href="icono_180.png?v=0347594b">
+<link rel="icon" type="image/png" href="icono_192.png?v=0347594b">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   :root { color-scheme: dark; --sup: env(safe-area-inset-top, 0px); --inf: env(safe-area-inset-bottom, 0px); }
@@ -51,9 +51,10 @@
   .hoja .veinte { font-size: 22px; letter-spacing: .06em; text-indent: 0; }
   .hoja .parte { border-top: 2px solid #17353a22; padding-top: 14px; margin: 0; }
   .hoja #amigo_codigo { text-transform: uppercase; text-align: center; font-size: 28px; font-weight: 800; letter-spacing: .2em; }
-  .hoja #respaldo_codigo { text-transform: uppercase; }
+  .hoja #respaldo_codigo { font-size: 18px; }
   .hoja #sala_codigo { text-transform: uppercase; text-align: center; font-size: 28px; font-weight: 800; letter-spacing: .2em; }
   .hoja .vista { display: grid; gap: 14px; }
+  .hoja .vista p { margin: 0; }
   #gira { position: fixed; left: 0; top: 0; width: 100%; height: max(100%, 100vh); z-index: 5; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; background: #0d2f33; touch-action: none; }
   #gira svg { width: 120px; height: 120px; }
   #gira b { font-size: 28px; }
@@ -65,7 +66,7 @@
 <script>
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '232954bba5', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '7e76a92333', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -163,11 +164,11 @@ if (PEDIDA) {
   <svg class="grieta b" viewBox="117 0 156 625" preserveAspectRatio="none" aria-hidden="true"></svg>
   <svg class="grieta c" viewBox="117 0 156 625" preserveAspectRatio="none" aria-hidden="true"></svg>
   <div class="centro">
-    <div class="figura carbon" data-de="carga/carbon.webp?v=232954bba5"></div>
-    <div class="figura rafaga" data-de="carga/rafaga.webp?v=232954bba5"></div>
+    <div class="figura carbon" data-de="carga/carbon.webp?v=7e76a92333"></div>
+    <div class="figura rafaga" data-de="carga/rafaga.webp?v=7e76a92333"></div>
     <div class="onda"></div><div class="onda dos"></div><div class="luz"></div>
-    <div class="figura chispa" data-de="carga/chispa.webp?v=232954bba5"></div>
-    <div class="figura geoda" data-de="carga/geoda.webp?v=232954bba5"></div>
+    <div class="figura chispa" data-de="carga/chispa.webp?v=7e76a92333"></div>
+    <div class="figura geoda" data-de="carga/geoda.webp?v=7e76a92333"></div>
   </div>
   <div class="suelo"></div>
   <div id="brasas"></div>
@@ -346,14 +347,27 @@ function fallo(t) {
   <button id="invitan_amigo_aqui" class="otro">Agregarlo aquí mismo</button>
 </div></div>
 <div id="respaldo" class="hoja arriba" role="dialog" aria-labelledby="respaldo_t" hidden><div>
-  <h2 id="respaldo_t">Guarda tu progreso</h2>
-  <p>Tu progreso se copia solo a internet. Con este código lo recuperas si cambias de celular o se borra. Guárdalo y no se lo des a nadie.</p>
-  <p class="codigo veinte" id="respaldo_mio"></p>
-  <button id="respaldo_copiar" class="otro">Copiar mi código</button>
-  <label>¿Ya tenías uno? Escríbelo para traer tu progreso <input id="respaldo_codigo" maxlength="30" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></label>
-  <button id="respaldo_ya">Recuperar mi progreso</button>
+  <h2 id="respaldo_t"></h2>
+  <div class="vista" id="respaldo_tuyo">
+    <p><b id="respaldo_cuando"></b> Se guarda solo: monedas, copas, pase, skins, isla, historial y lo exclusivo.</p>
+    <p>Con este código lo recuperas si borras el ícono o cambias de celular. No se lo des a nadie.</p>
+    <p class="codigo veinte" id="respaldo_mio"></p>
+    <button id="respaldo_copiar">Copiar mi código</button>
+    <button id="respaldo_otro" class="suave">Usar otro código</button>
+  </div>
+  <div class="vista" id="respaldo_buscar">
+    <p>Pega el código de respaldo que copiaste en tu otro ícono o celular. Está allá en Ajustes, en Respaldo de tu progreso.</p>
+    <input id="respaldo_codigo" aria-label="Código de respaldo" maxlength="200" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <div class="dos"><button id="respaldo_pegar" class="otro">Pegar</button><button id="respaldo_ya">Buscar</button></div>
+  </div>
+  <div class="vista" id="respaldo_hallado">
+    <p id="respaldo_que"></p>
+    <p id="respaldo_ojo"></p>
+    <button id="respaldo_traer">Traer este progreso</button>
+    <button id="respaldo_seguir" class="otro">Seguir con el de este teléfono</button>
+  </div>
   <p class="nota" id="respaldo_nota" role="status"></p>
-  <button class="suave" data-cerrar>Volver al juego</button>
+  <button class="suave" id="respaldo_volver" data-cerrar>Volver al juego</button>
 </div></div>
 <div id="mandar" class="hoja arriba" role="dialog" aria-labelledby="mandar_t" hidden><div>
   <h2 id="mandar_t">Manda tu equipo</h2>
@@ -953,11 +967,11 @@ async function nubePedir(que, datos) {
   datos = JSON.parse(datos);
   try {
     const N = await traerNube();
-    await (que === 'empezar' ? N.empezar(datos[0], nubeCuenta) : N[que](...datos));
+    await (que === 'empezar' || que === 'recuperar' ? N[que](datos[0], nubeCuenta) : N[que](...datos));
   } catch (e) { nubeCuenta('falla', { que: que === 'empezar' ? 'entrar' : que, porque: String(e) }); }
 }
 const PORQUE = { sin_red: 'No hay conexión con el servidor de amigos. Revisa tu internet y prueba otra vez.', propio: 'Ese es tu propio código. Escribe el de tu amigo.',
-  nadie: 'Ese código no existe. Revisa las 6 letras.', ya: 'Ya son amigos.', largo: 'El código son 20 letras y números.', vacio: 'Ese código existe, pero no tiene nada guardado.' };
+  nadie: 'Ese código no existe. Revisa las 6 letras.', ya: 'Ya son amigos.', largo: 'El código de respaldo son 20 letras y números.', vacio: 'Ese código existe, pero no tiene nada guardado.' };
 function nubeCuenta(tipo, dato) {
   if (tipo === 'lista') {
     enCuenta = true;
@@ -974,7 +988,13 @@ function nubeCuenta(tipo, dato) {
     $('amigo_nota').textContent = dato.porque ? PORQUE[dato.porque] : '¡Listo! Ya son amigos.';
     if (!dato.porque) { $('amigo_codigo').value = ''; if (!$('amigo').hidden) setTimeout(cerrarHojas, 900); }
   }
-  if (tipo === 'recuperado' && dato.porque) $('respaldo_nota').textContent = dato.porque === 'nadie' ? 'Ese código no existe. Revisa que esté entero.' : PORQUE[dato.porque];
+  if (tipo === 'recuperado') {
+    $('respaldo_ya').disabled = false;
+    if (dato.porque) $('respaldo_nota').textContent = dato.porque === 'nadie' ? 'Ese código no existe. Revisa que esté entero.' : PORQUE[dato.porque];
+    else if (!$('respaldo').hidden) respaldoHallado(dato, false);
+    return; // al juego le llega cuando se toca Traer
+  }
+  if (tipo === 'adelantado') return respaldoAdelantado(dato);
   if (window.nubeLlega) window.nubeLlega(tipo, JSON.stringify(dato === undefined ? null : dato));
 }
 function amigoDelEnlace() {
@@ -1031,20 +1051,101 @@ $('amigo_copiar').addEventListener('click', async () => {
   $('amigo_copiar').textContent = await copiar(amigoMensaje()) ? 'Copiado' : 'No se pudo';
   setTimeout(() => { $('amigo_copiar').textContent = 'Copiar'; }, 2500);
 });
-function respaldoAbrir(codigo) {
-  $('respaldo_mio').textContent = codigo ? codigo.replace(/(.{4})(?=.)/g, '$1 ') : 'Conectando…';
-  $('respaldo_copiar').hidden = !codigo;
-  $('respaldo_copiar').textContent = 'Copiar mi código';
-  $('respaldo_codigo').value = $('respaldo_nota').textContent = '';
+// El respaldo: "tuyo" muestra el código, "buscar" pide uno y "hallado" cuenta qué hay antes de traerlo.
+let hallado = null, sinJugar = false;
+function respaldoVer(parte, titulo) {
+  for (const p of ['tuyo', 'buscar', 'hallado']) $('respaldo_' + p).hidden = p !== parte;
+  $('respaldo_t').textContent = titulo;
+  $('respaldo_nota').textContent = '';
   $('respaldo').hidden = false;
 }
-$('respaldo_copiar').addEventListener('click', async () => { $('respaldo_copiar').textContent = await copiar($('respaldo_mio').textContent) ? 'Copiado. Guárdalo donde no se pierda' : 'No se pudo copiar'; });
-$('respaldo_ya').addEventListener('click', () => {
-  if (document.activeElement) document.activeElement.blur();
-  $('respaldo_nota').textContent = 'Buscando…';
-  nubePedir('recuperar', JSON.stringify([$('respaldo_codigo').value]));
+function respaldoAbrir(codigo, cuando, nuevo) {
+  sinJugar = nuevo;
+  $('respaldo_codigo').value = '';
+  $('respaldo_volver').hidden = false;
+  if (nuevo) return respaldoVer('buscar', 'Trae tu progreso');
+  $('respaldo_mio').textContent = codigo ? codigo.replace(/(.{4})(?=.)/g, '$1 ') : 'Sin código todavía';
+  $('respaldo_copiar').disabled = !codigo || !cuando; // sin copia hecha, el código no traería nada
+  $('respaldo_copiar').textContent = 'Copiar mi código';
+  $('respaldo_cuando').textContent = cuando ? `Última copia: ${cuando}.` : codigo ? 'La primera copia se está haciendo.' : 'Para empezar, ponte un nombre.';
+  respaldoVer('tuyo', 'Tu progreso guardado');
+  if (!cuando) $('respaldo_t').textContent = 'Respaldo de tu progreso';
+}
+// Lo que se copia lleva una línea que explica qué es; de un texto así, o del código solo, salen las 20 letras.
+const codigoDeRespaldo = (t) => { const m = /(?:[A-HJ-NP-Z2-9]{4}[ -]?){5}/.exec(t); return (m ? m[0] : t).toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+$('respaldo_copiar').addEventListener('click', async () => {
+  $('respaldo_copiar').textContent = await copiar('Mi código de respaldo de Spell Battles (no se lo des a nadie):\n' + $('respaldo_mio').textContent) ? 'Código copiado' : 'No se pudo copiar';
 });
-$('respaldo_codigo').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('respaldo_ya').click(); });
+$('respaldo_otro').addEventListener('click', () => respaldoVer('buscar', 'Trae tu progreso'));
+function respaldoBuscar() {
+  if (document.activeElement) document.activeElement.blur();
+  const codigo = codigoDeRespaldo($('respaldo_codigo').value);
+  if (codigo.length !== 20) { $('respaldo_nota').textContent = PORQUE.largo; return; }
+  $('respaldo_nota').textContent = 'Buscando…';
+  $('respaldo_ya').disabled = true;
+  nubePedir('recuperar', JSON.stringify([codigo]));
+}
+$('respaldo_pegar').addEventListener('click', async () => {
+  try {
+    $('respaldo_codigo').value = await navigator.clipboard.readText();
+    respaldoBuscar();
+  } catch (e) { $('respaldo_nota').textContent = 'Mantén el dedo sobre el cuadro blanco y elige Pegar.'; }
+});
+$('respaldo_ya').addEventListener('click', respaldoBuscar);
+$('respaldo_codigo').addEventListener('keydown', (e) => { if (e.key === 'Enter') respaldoBuscar(); });
+function respaldoHallado(dato, adelantado) {
+  let d = null;
+  try { d = JSON.parse(dato.d); } catch (e) {}
+  if (!d || typeof d.monedas !== 'number') { $('respaldo_nota').textContent = PORQUE.vacio; return; }
+  hallado = dato;
+  const n = (x, uno, varios) => `${Math.floor(+x || 0)} ${Math.floor(+x || 0) === 1 ? uno : varios}`;
+  respaldoVer('hallado', adelantado ? 'Jugaste más en otro lado' : '¡Lo encontramos!');
+  $('respaldo_que').textContent = `${d.nombre || 'Sin nombre'}: ${n(d.copas, 'copa', 'copas')}, ${n(d.monedas, 'moneda', 'monedas')} y ${n(d.jugadas, 'partida', 'partidas')}. Copia de ${preguntar(window.enPalabras, dato.t || 0)}.`;
+  $('respaldo_ojo').textContent = adelantado ? 'Es tu mismo perfil, en otro ícono o teléfono. Elige con cuál sigues: el otro se pierde.' : sinJugar ? '' : 'Va a reemplazar lo que tienes en este teléfono.';
+  $('respaldo_ojo').hidden = !$('respaldo_ojo').textContent;
+  $('respaldo_seguir').hidden = !adelantado;
+  $('respaldo_volver').hidden = adelantado;
+}
+$('respaldo_traer').addEventListener('click', async () => {
+  $('respaldo_nota').textContent = 'Trayendo…';
+  await nubePedir('salir', '[]'); // que lo de este teléfono ya no se copie encima
+  window.nubeLlega('recuperado', JSON.stringify(hallado));
+});
+$('respaldo_seguir').addEventListener('click', () => { nubePedir('insistir', '[]'); cerrarHojas(); });
+// Se pregunta solo cuando el juego está en el inicio y no hay otro cuadro abierto.
+function respaldoAdelantado(dato) {
+  if (!juegoListo || !window.enInicio || document.querySelector('.hoja:not([hidden])')) return setTimeout(() => respaldoAdelantado(dato), 700);
+  respaldoHallado(dato, true);
+}
+// Desde la lista de amigos: sin cuadros, lo que pasa lo cuenta el juego. "codigo" vacío crea una sala.
+async function salaCallada(nombre, codigo, modo) {
+  const perfil = preguntar(window.salaPerfil, nombre, modo), decir = (t, d) => window.salaLlega(t, JSON.stringify(d === undefined ? null : d));
+  if (!perfil) return decir('problema', 'Primero ponte un nombre.');
+  miNombre = nombre;
+  sinDormir();
+  try {
+    const letras = await Sala.abrir(codigo || null, { ...JSON.parse(perfil), v: VERSION }, (tipo, dato) => {
+      if (tipo === 'llena') { Sala.cerrar(true); return decir('problema', 'Esa invitación ya se usó.'); }
+      if (tipo === 'version') {
+        Sala.cerrar(true);
+        return void versionNueva().then((v) => {
+          decir('problema', v ? 'Hay una versión nueva del juego. Poniéndolo al día…' : 'Tu amigo tiene una versión anterior del juego. Que lo cierre por completo y lo abra otra vez.');
+          if (v) setTimeout(() => ponerAlDia(v, ''), 1500);
+        });
+      }
+      decir(tipo, dato);
+    });
+    decir('sala', letras);
+    if (codigo) setTimeout(() => { const e = Sala.estado(); if (e && !e.otro && e.codigo === letras) { Sala.cerrar(true); decir('problema', 'No se pudo conectar. Puede que ya no esté esperando.'); } }, 20000);
+  } catch (e) {
+    console.error(e);
+    decir('problema', 'No se pudo abrir la sala. Prueba otra vez.');
+  }
+}
+function salaPorMensaje(nombre, modo) {
+  salaAbrir(nombre);
+  salaEntrar(null, modo === 'duelos');
+}
 $('sala_crear').addEventListener('click', () => salaEntrar(null));
 $('sala_copas').addEventListener('click', () => salaEntrar(null, true));
 $('sala_entrar').addEventListener('click', () => salaEntrar($('sala_codigo').value));
@@ -1090,7 +1191,7 @@ function salaDirecta() { const e = Sala.estado(); return !!(e && e.directo); }
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
-<script src="index.js?v=232954bba5"></script>
+<script src="index.js?v=7e76a92333"></script>
 <script>
 (async function () {
   if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
