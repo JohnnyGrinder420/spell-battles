@@ -237,7 +237,7 @@ $('pegar_pelear').addEventListener('click', () => recibir($('pegar_texto').value
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
-<script src="index.js?v=cb6853cf89"></script>
+<script src="index.js?v=8024ef798b"></script>
 <script>
 (async function () {
   if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
@@ -248,7 +248,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
     return fallo('Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.');
   }
   const bajar = async (que) => {
-    const r = await pedir(que + '?v=cb6853cf89');
+    const r = await pedir(que + '?v=8024ef798b');
     if (!r.ok) throw new Error(que + ': ' + r.status);
     return r;
   };
