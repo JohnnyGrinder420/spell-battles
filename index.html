@@ -60,7 +60,7 @@
 <script>
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = 'f0c6031500', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '8b55fa42e4', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -158,11 +158,11 @@ if (PEDIDA) {
   <svg class="grieta b" viewBox="117 0 156 625" preserveAspectRatio="none" aria-hidden="true"></svg>
   <svg class="grieta c" viewBox="117 0 156 625" preserveAspectRatio="none" aria-hidden="true"></svg>
   <div class="centro">
-    <div class="figura carbon" data-de="carga/carbon.webp?v=f0c6031500"></div>
-    <div class="figura rafaga" data-de="carga/rafaga.webp?v=f0c6031500"></div>
+    <div class="figura carbon" data-de="carga/carbon.webp?v=8b55fa42e4"></div>
+    <div class="figura rafaga" data-de="carga/rafaga.webp?v=8b55fa42e4"></div>
     <div class="onda"></div><div class="onda dos"></div><div class="luz"></div>
-    <div class="figura chispa" data-de="carga/chispa.webp?v=f0c6031500"></div>
-    <div class="figura geoda" data-de="carga/geoda.webp?v=f0c6031500"></div>
+    <div class="figura chispa" data-de="carga/chispa.webp?v=8b55fa42e4"></div>
+    <div class="figura geoda" data-de="carga/geoda.webp?v=8b55fa42e4"></div>
   </div>
   <div class="suelo"></div>
   <div id="brasas"></div>
@@ -487,7 +487,8 @@ const Sala = (() => {
     m.a = x.esperado - 1;
     const abierto = x.dc && x.dc.readyState === 'open';
     if (abierto) { try { x.dc.send(JSON.stringify(m)); } catch (e) {} }
-    if (!abierto || Date.now() - x.directo > 3000 || m.t === 'sdp') porServidores(x, m);
+    // Lo que no se puede perder va por los dos caminos: son pocos mensajes y llega el que sea más rápido.
+    if (!abierto || m.c || Date.now() - x.directo > 3000) porServidores(x, m);
   }
   function enviar(x, t, d, seguro) {
     const m = { de: x.yo, n: ++x.n, c: 0, a: 0, t, d };
@@ -798,7 +799,7 @@ $('pegar_ya').addEventListener('click', async () => {
 $('pegar_texto').addEventListener('input', () => { $('pegar_pelear').disabled = !$('pegar_texto').value.trim(); });
 $('pegar_pelear').addEventListener('click', () => recibir($('pegar_texto').value));
 
-// --- Jugar en vivo. El juego llama a salaInvitacion, salaAbrir, salaMandar, salaCerrar y salaIda,
+// --- Jugar en vivo. El juego llama a salaInvitacion, salaAbrir, salaMandar, salaCerrar, salaIda y salaDirecta,
 // y deja puestas salaPerfil (cómo me ve el otro) y salaLlega (lo que pasa en la sala). ---
 let miNombre = '', relojSala = 0;
 function codigoDelEnlace() {
@@ -930,10 +931,11 @@ document.addEventListener('visibilitychange', async () => {
 function salaMandar(tipo, dato, seguro) { Sala.mandar(tipo, JSON.parse(dato), seguro); }
 function salaCerrar() { Sala.cerrar(true); }
 function salaIda() { return Sala.ida(); }
+function salaDirecta() { const e = Sala.estado(); return !!(e && e.directo); }
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
-<script src="index.js?v=f0c6031500"></script>
+<script src="index.js?v=8b55fa42e4"></script>
 <script>
 (async function () {
   if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
