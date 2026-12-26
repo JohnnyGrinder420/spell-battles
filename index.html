@@ -45,6 +45,10 @@
   .hoja input, .hoja textarea { font: inherit; font-size: 20px; font-weight: 600; color: #17353a; background: #fff; border: 2px solid #17353a; border-radius: 14px; padding: 11px 14px; width: 100%; box-sizing: border-box; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
   .hoja textarea { font-size: 16px; font-weight: 500; height: 92px; resize: none; }
   .hoja button.otro { background: #4fb3bf; }
+  .hoja button.copas { background: #a99bff; }
+  .hoja .chico { margin: -4px 0 6px; font-size: 14px; opacity: .8; text-align: center; }
+  .hoja .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hoja .dos button { padding: 12px 8px; font-size: 18px; line-height: 1.15; }
   .hoja button.suave { background: none; padding: 6px; }
   .hoja button:disabled { opacity: .5; }
   .hoja .nota { font-weight: 700; min-height: 1.4em; }
@@ -99,7 +103,8 @@
   <h2 id="sala_t"></h2>
   <div class="vista" id="sala_datos">
     <label>Tu nombre <input id="sala_nombre" maxlength="10" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
-    <button id="sala_crear">Crear una sala</button>
+    <div class="dos"><button id="sala_crear">Crear sala casual</button><button id="sala_copas" class="copas">Crear sala por copas</button></div>
+    <p class="chico">Por copas, quien gana sube y quien pierde baja.</p>
     <label>¿Tu amigo ya creó una? Escribe su código <input id="sala_codigo" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></label>
     <button id="sala_entrar" class="otro">Entrar</button>
   </div>
@@ -434,7 +439,7 @@ $('aqui').addEventListener('click', () => {
 // --- Retos entre amigos. El juego (vista/puente.gd) llama a retoDelEnlace, retoEnviar y retoPegar,
 // y deja puestas retoFirmar y retoLeer, que contestan en retoRespuesta. ---
 let juegoListo = false, saludo = '';
-function preguntar(que, dato) { window.retoRespuesta = ''; que(dato); return String(window.retoRespuesta || ''); }
+function preguntar(que, ...datos) { window.retoRespuesta = ''; que(...datos); return String(window.retoRespuesta || ''); }
 async function copiar(texto) {
   try { await navigator.clipboard.writeText(texto); return true; } catch (e) {}
   const t = document.createElement('textarea');
@@ -574,8 +579,11 @@ function salaFormulario(nota) {
   $('sala_salir').textContent = 'Volver al juego';
   $('sala_nota').textContent = nota;
 }
-async function salaEntrar(codigo) {
-  const perfil = preguntar(window.salaPerfil, $('sala_nombre').value);
+let porCopas = false;
+// "codigo" es null para crear una sala; ahí se elige si es por copas, y a quien entra le toca lo mismo.
+async function salaEntrar(codigo, copas = false) {
+  porCopas = copas;
+  const perfil = preguntar(window.salaPerfil, $('sala_nombre').value, codigo === null ? (copas ? 'copas' : 'casual') : '');
   if (!perfil) {
     $('sala_nota').textContent = 'Primero escribe tu nombre.';
     return $('sala_nombre').focus();
@@ -589,7 +597,7 @@ async function salaEntrar(codigo) {
   sinDormir();
   const desde = Date.now(), creo = codigo === null;
   let red = 0;
-  $('sala_t').textContent = creo ? 'Tu sala' : 'Buscando la sala';
+  $('sala_t').textContent = creo ? (copas ? 'Tu sala, por copas' : 'Tu sala') : 'Buscando la sala';
   $('sala_letras').textContent = creo ? '····' : Sala.limpiar(codigo);
   $('sala_que').textContent = creo ? 'Mándale este código a tu amigo y vuelve aquí. La pelea parte sola cuando entre.' : '';
   $('sala_que').hidden = !creo;
@@ -608,7 +616,7 @@ async function salaEntrar(codigo) {
   relojSala = setInterval(contar, 1000);
   contar();
   try {
-    const letras = await Sala.abrir(codigo, { ...JSON.parse(perfil), v: '78450c1204' }, (tipo, dato) => {
+    const letras = await Sala.abrir(codigo, { ...JSON.parse(perfil), v: 'f14f1d05ae' }, (tipo, dato) => {
       if (tipo === 'red') { red = dato; if (!$('sala').hidden) contar(); return; }
       if (tipo === 'llena') return salaFormulario('En esa sala ya hay dos jugadores.');
       if (tipo === 'version') {
@@ -625,12 +633,13 @@ async function salaEntrar(codigo) {
   }
 }
 $('sala_crear').addEventListener('click', () => salaEntrar(null));
+$('sala_copas').addEventListener('click', () => salaEntrar(null, true));
 $('sala_entrar').addEventListener('click', () => salaEntrar($('sala_codigo').value));
 $('sala_codigo').addEventListener('keydown', (e) => { if (e.key === 'Enter') salaEntrar(e.target.value); });
 $('sala_nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 function invitar() {
   const c = $('sala_letras').textContent;
-  return 'Te espero para pelear en vivo en Spell Battles. Código: ' + c + '\nAbre el juego, entra a Amigos, toca Jugar en vivo y escribe el código. Si no lo tienes, entra por aquí:\n'
+  return 'Te espero para pelear en vivo' + (porCopas ? ', por copas,' : '') + ' en Spell Battles. Código: ' + c + '\nAbre el juego, entra a Amigos, toca Jugar en vivo y escribe el código. Si no lo tienes, entra por aquí:\n'
     + location.origin + location.pathname + '#sala=' + c;
 }
 $('sala_mandar').addEventListener('click', () => { navigator.share({ text: invitar() }).catch(() => {}); });
@@ -657,7 +666,7 @@ function salaIda() { return Sala.ida(); }
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
-<script src="index.js?v=78450c1204"></script>
+<script src="index.js?v=f14f1d05ae"></script>
 <script>
 (async function () {
   if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
@@ -668,7 +677,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
     return fallo('Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.');
   }
   const bajar = async (que) => {
-    const r = await pedir(que + '?v=78450c1204');
+    const r = await pedir(que + '?v=f14f1d05ae');
     if (!r.ok) throw new Error(que + ': ' + r.status);
     return r;
   };
