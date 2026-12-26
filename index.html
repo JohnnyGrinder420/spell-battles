@@ -22,7 +22,7 @@
   body { font-family: ui-rounded, "Nunito", "Segoe UI", system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   /* El motor le pone top: 0 al lienzo; aquí se corre para no quedar debajo de la hora y la batería. */
   canvas { position: fixed; left: 0; top: var(--sup) !important; display: block; touch-action: none; outline: none; -webkit-tap-highlight-color: transparent; }
-  #bordes { position: fixed; visibility: hidden; pointer-events: none; padding: var(--sup) 0 var(--inf); }
+  #hueco { position: fixed; left: 0; right: 0; top: var(--sup); bottom: var(--inf); visibility: hidden; pointer-events: none; }
   #carga { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: calc(24px + var(--sup)) 24px calc(24px + var(--inf)); text-align: center; background: #14444a; transition: opacity .35s; }
   #carga.fuera { opacity: 0; pointer-events: none; }
   #carga img { width: 112px; height: 112px; border-radius: 26px; }
@@ -43,7 +43,7 @@
 </style>
 </head>
 <body>
-<div id="bordes"></div>
+<div id="hueco"></div>
 <canvas id="juego" tabindex="0">Este juego necesita un navegador más nuevo.</canvas>
 <div id="carga" role="status">
   <img src="icono_192.png" alt="">
@@ -74,11 +74,9 @@ $('otra').addEventListener('click', () => location.reload());
 addEventListener('contextmenu', (e) => e.preventDefault());
 
 // Lo alto que puede ser el juego sin meterse bajo la hora ni bajo la raya de abajo del iPhone.
-let bordes = 0;
-function medir() { bordes = $('bordes').offsetHeight; }
-function altoLibre() { return innerHeight - bordes; }
-medir();
-addEventListener('resize', () => { medir(); setTimeout(medir, 400); });
+// Se mide cada vez que el motor pregunta (en cada cuadro): al abrir desde el ícono, el iPhone
+// informa esos bordes un momento después y sin avisar que algo cambió de tamaño.
+function altoLibre() { return $('hueco').offsetHeight || innerHeight; }
 
 // En iPhone y iPad conviene jugar desde el ícono: Safari borra lo guardado si pasan días sin abrir la página.
 const esApple = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -91,7 +89,7 @@ $('aqui').addEventListener('click', () => {
 });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
-<script src="index.js?v=4609b151ef"></script>
+<script src="index.js?v=67c553baad"></script>
 <script>
 (async function () {
   if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
@@ -102,7 +100,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
     return fallo('Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.');
   }
   const bajar = async (que) => {
-    const r = await pedir(que + '?v=4609b151ef');
+    const r = await pedir(que + '?v=67c553baad');
     if (!r.ok) throw new Error(que + ': ' + r.status);
     return r;
   };
