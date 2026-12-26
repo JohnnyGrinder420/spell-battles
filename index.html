@@ -608,7 +608,7 @@ async function salaEntrar(codigo) {
   relojSala = setInterval(contar, 1000);
   contar();
   try {
-    const letras = await Sala.abrir(codigo, { ...JSON.parse(perfil), v: '96f09ba361' }, (tipo, dato) => {
+    const letras = await Sala.abrir(codigo, { ...JSON.parse(perfil), v: '78450c1204' }, (tipo, dato) => {
       if (tipo === 'red') { red = dato; if (!$('sala').hidden) contar(); return; }
       if (tipo === 'llena') return salaFormulario('En esa sala ya hay dos jugadores.');
       if (tipo === 'version') {
@@ -657,7 +657,7 @@ function salaIda() { return Sala.ida(); }
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
-<script src="index.js?v=96f09ba361"></script>
+<script src="index.js?v=78450c1204"></script>
 <script>
 (async function () {
   if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
@@ -668,7 +668,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
     return fallo('Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.');
   }
   const bajar = async (que) => {
-    const r = await pedir(que + '?v=96f09ba361');
+    const r = await pedir(que + '?v=78450c1204');
     if (!r.ok) throw new Error(que + ': ' + r.status);
     return r;
   };
