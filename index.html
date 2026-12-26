@@ -47,6 +47,11 @@
   .hoja button:disabled { opacity: .5; }
   .hoja .nota { font-weight: 700; min-height: 1.4em; }
   .hoja .codigo { margin: 0; font-size: 56px; font-weight: 800; letter-spacing: .16em; text-indent: .16em; text-align: center; line-height: 1.1; background: #fff; border: 2px solid #17353a; border-radius: 18px; padding: 10px 0; }
+  .hoja .seis { font-size: 42px; }
+  .hoja .veinte { font-size: 22px; letter-spacing: .06em; text-indent: 0; }
+  .hoja .parte { border-top: 2px solid #17353a22; padding-top: 14px; margin: 0; }
+  .hoja #amigo_codigo { text-transform: uppercase; text-align: center; font-size: 28px; font-weight: 800; letter-spacing: .2em; }
+  .hoja #respaldo_codigo { text-transform: uppercase; }
   .hoja #sala_codigo { text-transform: uppercase; text-align: center; font-size: 28px; font-weight: 800; letter-spacing: .2em; }
   .hoja .vista { display: grid; gap: 14px; }
   #gira { position: fixed; left: 0; top: 0; width: 100%; height: max(100%, 100vh); z-index: 5; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; background: #0d2f33; touch-action: none; }
@@ -60,7 +65,7 @@
 <script>
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '0106f68c5d', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '232954bba5', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -158,11 +163,11 @@ if (PEDIDA) {
   <svg class="grieta b" viewBox="117 0 156 625" preserveAspectRatio="none" aria-hidden="true"></svg>
   <svg class="grieta c" viewBox="117 0 156 625" preserveAspectRatio="none" aria-hidden="true"></svg>
   <div class="centro">
-    <div class="figura carbon" data-de="carga/carbon.webp?v=0106f68c5d"></div>
-    <div class="figura rafaga" data-de="carga/rafaga.webp?v=0106f68c5d"></div>
+    <div class="figura carbon" data-de="carga/carbon.webp?v=232954bba5"></div>
+    <div class="figura rafaga" data-de="carga/rafaga.webp?v=232954bba5"></div>
     <div class="onda"></div><div class="onda dos"></div><div class="luz"></div>
-    <div class="figura chispa" data-de="carga/chispa.webp?v=0106f68c5d"></div>
-    <div class="figura geoda" data-de="carga/geoda.webp?v=0106f68c5d"></div>
+    <div class="figura chispa" data-de="carga/chispa.webp?v=232954bba5"></div>
+    <div class="figura geoda" data-de="carga/geoda.webp?v=232954bba5"></div>
   </div>
   <div class="suelo"></div>
   <div id="brasas"></div>
@@ -300,8 +305,8 @@ function fallo(t) {
   <h2 id="sala_t"></h2>
   <div class="vista" id="sala_datos">
     <label>Tu nombre <input id="sala_nombre" maxlength="15" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
-    <div class="dos"><button id="sala_crear">Crear sala casual</button><button id="sala_copas" class="copas">Crear sala por copas</button></div>
-    <p class="chico">Por copas, quien gana sube y quien pierde baja.</p>
+    <div class="dos"><button id="sala_crear">Crear sala casual</button><button id="sala_copas" class="copas">Crear duelo por puntos</button></div>
+    <p class="chico">En un duelo, quien gana sube y quien pierde baja. Son puntos aparte: no tocan tus copas.</p>
     <label>¿Tu amigo ya creó una? Escribe su código <input id="sala_codigo" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></label>
     <button id="sala_entrar" class="otro">Entrar</button>
   </div>
@@ -313,6 +318,42 @@ function fallo(t) {
   </div>
   <p class="nota" id="sala_nota" role="status"></p>
   <button class="suave" data-cerrar id="sala_salir">Volver al juego</button>
+</div></div>
+<div id="amigo" class="hoja arriba" role="dialog" aria-labelledby="amigo_t" hidden><div>
+  <h2 id="amigo_t">Agregar un amigo</h2>
+  <div class="vista" id="amigo_nombrarse">
+    <label>Primero, tu nombre. Así te verán tus amigos <input id="amigo_nombre" maxlength="15" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+    <button id="amigo_listo">Seguir</button>
+  </div>
+  <div class="vista" id="amigo_datos">
+    <label>¿Te dio su código? Escríbelo aquí <input id="amigo_codigo" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></label>
+    <button id="amigo_ya">Agregar</button>
+    <p class="nota" id="amigo_nota" role="status"></p>
+    <p class="parte">O mándale el tuyo. Basta con que uno de los dos escriba el código del otro.</p>
+    <p class="codigo seis" id="amigo_mio"></p>
+    <div class="dos"><button id="amigo_mandar" class="otro">Mandar mi código</button><button id="amigo_copiar" class="otro">Copiar</button></div>
+  </div>
+  <button class="suave" data-cerrar>Volver al juego</button>
+</div></div>
+<div id="invitan_amigo" class="hoja" role="dialog" aria-labelledby="invitan_amigo_t" hidden><div>
+  <h2 id="invitan_amigo_t">Quieren ser tu amigo en Spell Battles</h2>
+  <p class="codigo seis" id="invitan_amigo_codigo"></p>
+  <ol>
+    <li><span>Abre el juego desde su ícono: ahí están tus monedas y tus skins. Si todavía no lo tienes, toca Compartir <svg viewBox="0 0 19 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 14V2M5.500 5.500 9.500 1.500l4 4M5 9H2.500v11.500h14V9H14"/></svg> y elige <b>Agregar a Inicio</b>.</span></li>
+    <li><span>Entra a <b>Amigos</b> y toca <b>Agregar amigo</b>.</span></li>
+    <li><span>Escribe este código.</span></li>
+  </ol>
+  <button id="invitan_amigo_aqui" class="otro">Agregarlo aquí mismo</button>
+</div></div>
+<div id="respaldo" class="hoja arriba" role="dialog" aria-labelledby="respaldo_t" hidden><div>
+  <h2 id="respaldo_t">Guarda tu progreso</h2>
+  <p>Tu progreso se copia solo a internet. Con este código lo recuperas si cambias de celular o se borra. Guárdalo y no se lo des a nadie.</p>
+  <p class="codigo veinte" id="respaldo_mio"></p>
+  <button id="respaldo_copiar" class="otro">Copiar mi código</button>
+  <label>¿Ya tenías uno? Escríbelo para traer tu progreso <input id="respaldo_codigo" maxlength="30" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></label>
+  <button id="respaldo_ya">Recuperar mi progreso</button>
+  <p class="nota" id="respaldo_nota" role="status"></p>
+  <button class="suave" data-cerrar>Volver al juego</button>
 </div></div>
 <div id="mandar" class="hoja arriba" role="dialog" aria-labelledby="mandar_t" hidden><div>
   <h2 id="mandar_t">Manda tu equipo</h2>
@@ -661,11 +702,13 @@ const esApple = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(nav
 // Si se abrió con el enlace de un reto, viene al final de la dirección. No viaja a ningún servidor.
 let enlace = /reto=/.test(location.hash) ? location.hash : '';
 let invitacion = codigoDelEnlace(); // o el código de una sala para jugar en vivo
+let deAmigo = amigoDelEnlace(); // o el código de alguien que quiere ser tu amigo
 let visto = false;
 try { visto = !!localStorage.getItem('spell_battles_inicio'); } catch (e) {}
 if (esApple && !navigator.standalone) {
   if (enlace) $('llego').hidden = false;
   else if (invitacion) { $('invitan_codigo').textContent = invitacion; $('invitan').hidden = false; }
+  else if (deAmigo) { $('invitan_amigo_codigo').textContent = deAmigo; $('invitan_amigo').hidden = false; }
   else if (!visto) $('inicio').hidden = false;
 }
 $('aqui').addEventListener('click', () => {
@@ -707,6 +750,8 @@ $('llego_aqui').addEventListener('click', () => {
 addEventListener('hashchange', () => {
   invitacion = codigoDelEnlace();
   if (invitacion && juegoListo) return salaInvitacion(miNombre);
+  deAmigo = amigoDelEnlace();
+  if (deAmigo && juegoListo) return amigoAbrir(miNombre, miCodigo);
   if (!/reto=/.test(location.hash) || !juegoListo) return;
   enlace = location.hash;
   recibir(tomarEnlace());
@@ -719,7 +764,7 @@ function recibir(texto) {
   if (!problema) cerrarHojas();
 }
 function cerrarHojas() {
-  for (const h of ['mandar', 'pegar', 'sala', 'quien']) $(h).hidden = true;
+  for (const h of ['mandar', 'pegar', 'sala', 'quien', 'amigo', 'respaldo']) $(h).hidden = true;
   clearInterval(relojSala);
   const van = Sala.estado();
   if (van && !van.otro) Sala.cerrar(); // canceló antes de que llegara su amigo
@@ -811,6 +856,7 @@ function codigoDelEnlace() {
 function salaInvitacion(nombre) {
   miNombre = nombre;
   if (invitacion && $('invitan').hidden) salaAbrir(nombre);
+  else if (deAmigo && $('invitan_amigo').hidden) amigoAbrir(nombre, miCodigo);
 }
 $('invitan_aqui').addEventListener('click', () => {
   $('invitan').hidden = true;
@@ -833,10 +879,10 @@ function salaFormulario(nota) {
   $('sala_nota').textContent = nota;
 }
 let porCopas = false;
-// "codigo" es null para crear una sala; ahí se elige si es por copas, y a quien entra le toca lo mismo.
+// "codigo" es null para crear una sala; ahí se elige si es por puntos, y a quien entra le toca lo mismo.
 async function salaEntrar(codigo, copas = false) {
   porCopas = copas;
-  const perfil = preguntar(window.salaPerfil, $('sala_nombre').value, codigo === null ? (copas ? 'copas' : 'casual') : '');
+  const perfil = preguntar(window.salaPerfil, $('sala_nombre').value, codigo === null ? (copas ? 'duelos' : 'casual') : '');
   if (!perfil) {
     $('sala_nota').textContent = 'Primero escribe tu nombre.';
     return $('sala_nombre').focus();
@@ -850,7 +896,7 @@ async function salaEntrar(codigo, copas = false) {
   sinDormir();
   const desde = Date.now(), creo = codigo === null;
   let red = 0;
-  $('sala_t').textContent = creo ? (copas ? 'Tu sala, por copas' : 'Tu sala') : 'Buscando la sala';
+  $('sala_t').textContent = creo ? (copas ? 'Tu duelo por puntos' : 'Tu sala') : 'Buscando la sala';
   $('sala_letras').textContent = creo ? '····' : Sala.limpiar(codigo);
   $('sala_que').textContent = creo ? 'Mándale este código a tu amigo y vuelve aquí. La pelea parte sola cuando entre.' : '';
   $('sala_que').hidden = !creo;
@@ -890,6 +936,115 @@ async function salaEntrar(codigo, copas = false) {
     salaFormulario('No se pudo abrir la sala. Prueba otra vez.');
   }
 }
+// --- Amigos por internet y respaldo. El juego (vista/puente.gd) llama a nubePedir, amigoAbrir y respaldoAbrir, y deja puesta
+// nubeLlega, que recibe todo lo que cuenta la nube. nube.js pesa 76 KB comprimido: se baja después de que el juego abre. ---
+let trayendo = null, miCodigo = '', enCuenta = false, porAgregar = '';
+function traerNube() {
+  trayendo = trayendo || new Promise((listo, mal) => {
+    const s = document.createElement('script');
+    s.src = 'nube.js?v=' + VERSION;
+    s.onload = () => listo(window.Nube);
+    s.onerror = () => { trayendo = null; s.remove(); mal(new Error('no bajó')); };
+    document.head.append(s);
+  });
+  return trayendo;
+}
+async function nubePedir(que, datos) {
+  datos = JSON.parse(datos);
+  try {
+    const N = await traerNube();
+    await (que === 'empezar' ? N.empezar(datos[0], nubeCuenta) : N[que](...datos));
+  } catch (e) { nubeCuenta('falla', { que: que === 'empezar' ? 'entrar' : que, porque: String(e) }); }
+}
+const PORQUE = { sin_red: 'No hay conexión con el servidor de amigos. Revisa tu internet y prueba otra vez.', propio: 'Ese es tu propio código. Escribe el de tu amigo.',
+  nadie: 'Ese código no existe. Revisa las 6 letras.', ya: 'Ya son amigos.', largo: 'El código son 20 letras y números.', vacio: 'Ese código existe, pero no tiene nada guardado.' };
+function nubeCuenta(tipo, dato) {
+  if (tipo === 'lista') {
+    enCuenta = true;
+    miCodigo = dato.codigo;
+    amigoCodigo();
+    if (porAgregar) amigoAgregar(porAgregar);
+  }
+  if (tipo === 'falla' && dato.que === 'entrar') {
+    if (porAgregar) $('amigo_nota').textContent = PORQUE.sin_red;
+    porAgregar = '';
+    if (!miCodigo) $('amigo_mio').textContent = 'Sin conexión';
+  }
+  if (tipo === 'agregado' && !dato.callado) {
+    $('amigo_nota').textContent = dato.porque ? PORQUE[dato.porque] : '¡Listo! Ya son amigos.';
+    if (!dato.porque) { $('amigo_codigo').value = ''; if (!$('amigo').hidden) setTimeout(cerrarHojas, 900); }
+  }
+  if (tipo === 'recuperado' && dato.porque) $('respaldo_nota').textContent = dato.porque === 'nadie' ? 'Ese código no existe. Revisa que esté entero.' : PORQUE[dato.porque];
+  if (window.nubeLlega) window.nubeLlega(tipo, JSON.stringify(dato === undefined ? null : dato));
+}
+function amigoDelEnlace() {
+  const m = /amigo=([a-z0-9]{6})/i.exec(location.hash);
+  if (!m) return '';
+  history.replaceState(null, '', location.pathname + location.search);
+  return m[1].toUpperCase();
+}
+$('invitan_amigo_aqui').addEventListener('click', () => {
+  $('invitan_amigo').hidden = true;
+  if (juegoListo) amigoAbrir(miNombre, miCodigo);
+});
+function amigoCodigo() {
+  $('amigo_mio').textContent = miCodigo || '······';
+  for (const b of ['amigo_mandar', 'amigo_copiar']) $(b).disabled = !miCodigo;
+  $('amigo_mandar').hidden = !navigator.share;
+}
+function amigoAbrir(nombre, codigo) {
+  miNombre = nombre;
+  miCodigo = codigo || miCodigo;
+  $('amigo_nombre').value = nombre;
+  $('amigo_codigo').value = deAmigo;
+  deAmigo = '';
+  $('amigo_nota').textContent = '';
+  $('amigo_nombrarse').hidden = !!nombre;
+  $('amigo_datos').hidden = !nombre;
+  amigoCodigo();
+  $('amigo').hidden = false;
+}
+$('amigo_listo').addEventListener('click', () => {
+  const nombre = $('amigo_nombre').value, problema = preguntar(window.perfilNombre, nombre);
+  if (problema) { $('amigo_nombre').placeholder = problema; return $('amigo_nombre').focus(); }
+  const codigo = $('amigo_codigo').value;
+  amigoAbrir(nombre, miCodigo);
+  $('amigo_codigo').value = codigo;
+});
+function amigoAgregar(codigo) {
+  codigo = String(codigo).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  porAgregar = '';
+  if (codigo.length !== 6) { $('amigo_nota').textContent = 'El código son 6 letras y números.'; return; }
+  $('amigo_nota').textContent = enCuenta ? 'Buscando…' : 'Conectando…';
+  if (enCuenta) nubePedir('agregar', JSON.stringify([codigo]));
+  else porAgregar = codigo; // la cuenta todavía se está creando: se agrega apenas esté
+}
+$('amigo_ya').addEventListener('click', () => { if (document.activeElement) document.activeElement.blur(); amigoAgregar($('amigo_codigo').value); });
+$('amigo_codigo').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('amigo_ya').click(); });
+$('amigo_nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('amigo_listo').click(); });
+function amigoMensaje() {
+  return 'Agrégame en Spell Battles. Mi código de amigo: ' + miCodigo + '\nAbre el juego, entra a Amigos, toca Agregar amigo y escríbelo. Si no lo tienes, entra por aquí:\n'
+    + location.origin + location.pathname + '#amigo=' + miCodigo;
+}
+$('amigo_mandar').addEventListener('click', () => { navigator.share({ text: amigoMensaje() }).catch(() => {}); });
+$('amigo_copiar').addEventListener('click', async () => {
+  $('amigo_copiar').textContent = await copiar(amigoMensaje()) ? 'Copiado' : 'No se pudo';
+  setTimeout(() => { $('amigo_copiar').textContent = 'Copiar'; }, 2500);
+});
+function respaldoAbrir(codigo) {
+  $('respaldo_mio').textContent = codigo ? codigo.replace(/(.{4})(?=.)/g, '$1 ') : 'Conectando…';
+  $('respaldo_copiar').hidden = !codigo;
+  $('respaldo_copiar').textContent = 'Copiar mi código';
+  $('respaldo_codigo').value = $('respaldo_nota').textContent = '';
+  $('respaldo').hidden = false;
+}
+$('respaldo_copiar').addEventListener('click', async () => { $('respaldo_copiar').textContent = await copiar($('respaldo_mio').textContent) ? 'Copiado. Guárdalo donde no se pierda' : 'No se pudo copiar'; });
+$('respaldo_ya').addEventListener('click', () => {
+  if (document.activeElement) document.activeElement.blur();
+  $('respaldo_nota').textContent = 'Buscando…';
+  nubePedir('recuperar', JSON.stringify([$('respaldo_codigo').value]));
+});
+$('respaldo_codigo').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('respaldo_ya').click(); });
 $('sala_crear').addEventListener('click', () => salaEntrar(null));
 $('sala_copas').addEventListener('click', () => salaEntrar(null, true));
 $('sala_entrar').addEventListener('click', () => salaEntrar($('sala_codigo').value));
@@ -897,7 +1052,7 @@ $('sala_codigo').addEventListener('keydown', (e) => { if (e.key === 'Enter') sal
 $('sala_nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 function invitar() {
   const c = $('sala_letras').textContent;
-  return 'Te espero para pelear en vivo' + (porCopas ? ', por copas,' : '') + ' en Spell Battles. Código: ' + c + '\nAbre el juego, entra a Amigos, toca Jugar en vivo y escribe el código. Si no lo tienes, entra por aquí:\n'
+  return 'Te espero para pelear en vivo' + (porCopas ? ', en un duelo por puntos,' : '') + ' en Spell Battles. Código: ' + c + '\nAbre el juego, entra a Amigos, toca Jugar en vivo y escribe el código. Si no lo tienes, entra por aquí:\n'
     + location.origin + location.pathname + '#sala=' + c;
 }
 $('sala_mandar').addEventListener('click', () => { navigator.share({ text: invitar() }).catch(() => {}); });
@@ -935,7 +1090,7 @@ function salaDirecta() { const e = Sala.estado(); return !!(e && e.directo); }
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
-<script src="index.js?v=0106f68c5d"></script>
+<script src="index.js?v=232954bba5"></script>
 <script>
 (async function () {
   if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
