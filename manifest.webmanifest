@@ -1,0 +1,23 @@
+{
+  "name": "Spell Battles",
+  "short_name": "Spell Battles",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14444a",
+  "theme_color": "#14444a",
+  "icons": [
+    {
+      "src": "icono_192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icono_512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

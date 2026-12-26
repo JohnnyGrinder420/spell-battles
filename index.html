@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Spell Battles</title>
+<meta name="description" content="Junta tu equipo, enciende hechizos y gana la batalla. Prototipo jugable en el navegador.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d3034">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spell Battles">
+<meta property="og:title" content="Spell Battles">
+<meta property="og:description" content="Junta tu equipo, enciende hechizos y gana la batalla.">
+<meta property="og:image" content="https://johnnygrinder420.github.io/spell-battles/icono_512.png">
+<link rel="apple-touch-icon" href="icono_180.png">
+<link rel="icon" type="image/png" href="icono_192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root { color-scheme: dark; --sup: env(safe-area-inset-top, 0px); --inf: env(safe-area-inset-bottom, 0px); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d3034; color: #fff4dc; overscroll-behavior: none; }
+  body { font-family: ui-rounded, "Nunito", "Segoe UI", system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* El motor le pone top: 0 al lienzo; aquí se corre para no quedar debajo de la hora y la batería. */
+  canvas { position: fixed; left: 0; top: var(--sup) !important; display: block; touch-action: none; outline: none; -webkit-tap-highlight-color: transparent; }
+  #bordes { position: fixed; visibility: hidden; pointer-events: none; padding: var(--sup) 0 var(--inf); }
+  #carga { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: calc(24px + var(--sup)) 24px calc(24px + var(--inf)); text-align: center; background: #14444a; transition: opacity .35s; }
+  #carga.fuera { opacity: 0; pointer-events: none; }
+  #carga img { width: 112px; height: 112px; border-radius: 26px; }
+  h1 { margin: 0; font-size: clamp(38px, 12vw, 64px); font-weight: 800; letter-spacing: -.01em; }
+  p { margin: 0; max-width: 30ch; font-size: 17px; line-height: 1.4; }
+  .barra { width: min(260px, 70vw); height: 16px; border-radius: 8px; background: #0d3034; overflow: hidden; }
+  .barra i { display: block; height: 100%; width: 4%; border-radius: 8px; background: #ffd23f; transition: width .2s; }
+  button { font: inherit; font-size: 19px; font-weight: 700; color: #17353a; background: #ffd23f; border: 0; border-radius: 16px; padding: 14px 28px; }
+  #inicio { position: fixed; inset: 0; z-index: 2; display: grid; align-items: end; padding: calc(16px + var(--sup)) 16px calc(16px + var(--inf)); background: #0a1f22cc; }
+  #inicio > div { background: #f6ead0; color: #17353a; border-radius: 26px; padding: 24px 22px 20px; display: grid; gap: 14px; max-width: 420px; width: 100%; box-sizing: border-box; margin: 0 auto; }
+  #inicio h2 { margin: 0; font-size: 25px; line-height: 1.15; }
+  #inicio p { max-width: none; }
+  #inicio ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; counter-reset: n; }
+  #inicio li { counter-increment: n; display: grid; grid-template-columns: 32px 1fr; gap: 12px; font-size: 17px; line-height: 1.35; }
+  #inicio li::before { content: counter(n); height: 32px; border-radius: 50%; background: #17353a; color: #ffd23f; font-weight: 800; display: grid; place-content: center; }
+  #inicio svg { width: 19px; height: 22px; vertical-align: -4px; margin: 0 1px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="bordes"></div>
+<canvas id="juego" tabindex="0">Este juego necesita un navegador más nuevo.</canvas>
+<div id="carga" role="status">
+  <img src="icono_192.png" alt="">
+  <h1>Spell Battles</h1>
+  <div class="barra" id="barra"><i id="avance"></i></div>
+  <p id="texto">Cargando el juego. La primera vez pesa unos 10 MB.</p>
+  <button id="otra" hidden>Intentar otra vez</button>
+</div>
+<div id="inicio" role="dialog" aria-labelledby="inicio_t" hidden><div>
+  <h2 id="inicio_t">Agrégalo a tu pantalla de inicio</h2>
+  <p>Así se abre como una app y tus monedas quedan guardadas. Hazlo antes de jugar: lo que ganes en esta página no pasa al ícono.</p>
+  <ol>
+    <li><span>Toca Compartir <svg viewBox="0 0 19 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 14V2M5.500 5.500 9.500 1.500l4 4M5 9H2.500v11.500h14V9H14"/></svg>. Si no lo ves, está en el menú junto a la dirección de la página.</span></li>
+    <li><span>Baja un poco y elige <b>Agregar a Inicio</b>.</span></li>
+    <li><span>Abre el juego desde su ícono.</span></li>
+  </ol>
+  <button id="aqui">Jugar aquí por ahora</button>
+</div></div>
+<script>
+const $ = (id) => document.getElementById(id);
+function avance(k) { $('avance').style.width = Math.max(4, k * 100) + '%'; }
+function fallo(t) {
+  $('texto').textContent = t;
+  $('barra').hidden = true;
+  $('otra').hidden = false;
+}
+$('otra').addEventListener('click', () => location.reload());
+addEventListener('contextmenu', (e) => e.preventDefault());
+
+// Lo alto que puede ser el juego sin meterse bajo la hora ni bajo la raya de abajo del iPhone.
+let bordes = 0;
+function medir() { bordes = $('bordes').offsetHeight; }
+function altoLibre() { return innerHeight - bordes; }
+medir();
+addEventListener('resize', () => { medir(); setTimeout(medir, 400); });
+
+// En iPhone y iPad conviene jugar desde el ícono: Safari borra lo guardado si pasan días sin abrir la página.
+const esApple = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let visto = false;
+try { visto = !!localStorage.getItem('spell_battles_inicio'); } catch (e) {}
+if (esApple && !navigator.standalone && !visto) $('inicio').hidden = false;
+$('aqui').addEventListener('click', () => {
+  $('inicio').hidden = true;
+  try { localStorage.setItem('spell_battles_inicio', '1'); } catch (e) {}
+});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+</script>
+<script src="index.js?v=4609b151ef"></script>
+<script>
+(async function () {
+  if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
+  if (typeof DecompressionStream === 'undefined') return fallo('Este celular necesita iOS 16.4 o más nuevo para el juego.');
+  const falta = Engine.getMissingFeatures({ threads: false });
+  if (falta.length) {
+    console.error(falta.join('\n'));
+    return fallo('Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.');
+  }
+  const bajar = async (que) => {
+    const r = await pedir(que + '?v=4609b151ef');
+    if (!r.ok) throw new Error(que + ': ' + r.status);
+    return r;
+  };
+  // El motor pide "index.wasm"; se le entrega comprimido, que pesa un tercio, y de paso se mide cuánto falta.
+  const pedir = window.fetch.bind(window);
+  window.fetch = async (que, opciones) => {
+    if (!String(que.url || que).endsWith('index.wasm')) return pedir(que, opciones);
+    let van = 0;
+    const cuenta = new TransformStream({ transform(pedazo, sale) {
+      van += pedazo.byteLength;
+      avance(0.9 * van / 9519862);
+      sale.enqueue(pedazo);
+    } });
+    const motor = (await bajar('motor.bin')).body.pipeThrough(cuenta).pipeThrough(new DecompressionStream('gzip'));
+    return new Response(motor, { headers: { 'content-type': 'application/wasm' } });
+  };
+  try {
+    const datos = bajar('juego.bin').then((r) => r.arrayBuffer());
+    datos.catch(() => {});
+    const motor = new Engine({
+      executable: 'index',
+      canvas: $('juego'),
+      canvasResizePolicy: 2,
+      focusCanvas: true,
+      experimentalVK: false,
+      ensureCrossOriginIsolationHeaders: false,
+    });
+    await motor.init('index');
+    $('texto').textContent = 'Preparando el tablero.';
+    avance(0.94);
+    await motor.preloadFile(await datos, 'juego.pck');
+    await motor.start({ args: ['--main-pack', 'juego.pck'] });
+    avance(1);
+    $('carga').classList.add('fuera');
+    setTimeout(() => $('carga').remove(), 500);
+  } catch (e) {
+    console.error(e);
+    fallo('No se pudo cargar el juego. Revisa tu conexión y prueba otra vez.');
+  }
+})();
+</script>
+</body>
+</html>
