@@ -89,7 +89,7 @@ $('aqui').addEventListener('click', () => {
 });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
-<script src="index.js?v=b2771442c0"></script>
+<script src="index.js?v=05d2f9630a"></script>
 <script>
 (async function () {
   if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
@@ -100,7 +100,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
     return fallo('Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.');
   }
   const bajar = async (que) => {
-    const r = await pedir(que + '?v=b2771442c0');
+    const r = await pedir(que + '?v=05d2f9630a');
     if (!r.ok) throw new Error(que + ': ' + r.status);
     return r;
   };
