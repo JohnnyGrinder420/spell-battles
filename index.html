@@ -140,7 +140,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '3c07a8a290', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '8375708d3f', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -1975,7 +1975,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda únicamente lo que llegó sano: la huella se vuelve a calcular al recibirlo.
-const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "ee378ea033f8467b", "figuras.bin": "6d6f53a3c4530234", "islas.bin": "115bd19913d0931f", "arenas.bin": "caa5449d114b171f", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "4b219a981fd18c93", "musica_isla.bin": "80853c44f89e3a18", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "10dacc1d1960cdfe", "figuras.bin": "6d6f53a3c4530234", "islas.bin": "115bd19913d0931f", "arenas.bin": "caa5449d114b171f", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "4b219a981fd18c93", "musica_isla.bin": "80853c44f89e3a18", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 async function sano(que, datos) {
   try {
@@ -2033,7 +2033,7 @@ for (const p of Object.values(BAJANDO)) p.catch(() => {}); // quien los usa se e
 // La música. Cada pieza llega partida en trozos de unos 8 segundos (web/musica/hacer.py): se abre uno y, mientras suena,
 // el siguiente. Así nunca hay más de dos o tres en la memoria, el teléfono los abre aparte sin frenar el juego, y si el
 // juego se traba un instante la música sigue. No se usa <audio>: con uno sonando, Safari baja la página a 30 cuadros.
-const MUSICA = { ctx: null, todo: null, nivel: 0, quiere: '', fuerza: 1, piezas: {}, suena: null };
+const MUSICA = { ctx: null, todo: null, nivel: 0, quiere: '', fuerza: 1, piezas: {}, suena: null, pidio: false, turno: 0, iba: -1, quieta: 0, rota: false, fallas: 0, espera: 0 };
 const UNION = 0.01; // segundos en que un trozo se funde con el que sigue
 function leerPieza(datos) {
   const n = new Uint32Array(datos.slice(0, 16)), cuantos = n[2], por = new Uint32Array(datos.slice(16, 16 + 8 * cuantos));
@@ -2075,7 +2075,12 @@ async function seguir(s) { // mantiene unos segundos por delante
       s.hasta = ponerTrozo(MUSICA.ctx, s.g, sonido, s.pieza, s.pieza.k, s.hasta);
       s.pieza.k = (s.pieza.k + 1) % s.pieza.trozos.length;
     }
-  } catch (e) { s.fin = true; }
+  } catch (e) { // un trozo que no abre: se salta, y el guardia la hace partir de nuevo
+    s.fin = true;
+    clearInterval(s.reloj);
+    s.g.disconnect();
+    s.pieza.k = (s.pieza.k + 1) % s.pieza.trozos.length;
+  }
   s.ocupada = false;
 }
 function apagar(s, en) {
@@ -2097,19 +2102,23 @@ function traerPieza(cual) {
 }
 async function ponerMusica() {
   const m = MUSICA, cual = m.nivel > 0 ? m.quiere : '';
-  if (!m.ctx) return; // nace con el primer toque
+  if (!m.ctx) { // nace con el primer toque; mientras tanto la pieza baja, para que parta al instante
+    if (cual !== '') traerPieza(cual).catch(() => {});
+    return;
+  }
   if (m.nivel > 0) m.todo.gain.setTargetAtTime(m.nivel * m.fuerza, m.ctx.currentTime, 0.4);
   if (m.suena && m.suena.cual === cual && !m.suena.fin) return;
   apagar(m.suena, 1);
   m.suena = null;
-  if (cual === '') { // sin nada que tocar, el audio descansa
-    setTimeout(() => { if (!m.suena && m.ctx.state === 'running') m.ctx.suspend().catch(() => {}); }, 1500);
+  const turno = ++m.turno;
+  if (cual === '') { // sin nada que tocar, el audio descansa. Mientras el juego abre, no: dormido, el iPhone puede no dejarlo volver
+    if (m.pidio) setTimeout(() => { if (turno === m.turno && m.ctx.state === 'running') m.ctx.suspend().catch(() => {}); }, 1500);
     return;
   }
   if (m.ctx.state !== 'running') m.ctx.resume().catch(() => {});
   let pieza;
-  try { pieza = await traerPieza(cual); } catch (e) { return; }
-  if (cual !== (m.nivel > 0 ? m.quiere : '') || m.suena) return; // cambió mientras bajaba
+  try { pieza = await traerPieza(cual); } catch (e) { return; } // lo reintenta el guardia
+  if (turno !== m.turno) return; // cambió mientras bajaba
   const s = { cual, pieza, g: m.ctx.createGain(), hasta: m.ctx.currentTime + 0.3, fin: false, ocupada: false };
   s.g.connect(m.todo);
   s.g.gain.setValueAtTime(0, m.ctx.currentTime);
@@ -2120,13 +2129,36 @@ async function ponerMusica() {
 }
 // Lo que llama el juego: qué debe sonar y con cuánta fuerza, y el volumen que eligió quien juega (0 es nada).
 function musicaPon(cual, fuerza, nivel) {
-  Object.assign(MUSICA, { quiere: cual, fuerza, nivel });
+  Object.assign(MUSICA, { quiere: cual, fuerza, nivel, pidio: true });
   ponerMusica();
 }
+// Cada dos segundos revisa que lo que debe sonar esté sonando: una bajada que falló, un trozo que no abrió, o el audio que
+// una llamada o el bloqueo del iPhone dejó dormido, o despierto pero con el reloj detenido. Reintenta cada vez más espaciado.
+function guardiaDeMusica() {
+  const m = MUSICA;
+  if (document.hidden || m.nivel <= 0 || m.quiere === '') return;
+  if (m.ctx) {
+    if (m.ctx.state !== 'running') m.ctx.resume().catch(() => {});
+    else if (m.ctx.currentTime === m.iba) m.quieta++;
+    else m.quieta = 0;
+    m.rota = m.ctx.state === 'closed' || m.quieta >= 2; // el próximo toque hace uno nuevo
+    m.iba = m.ctx.currentTime;
+  }
+  if (m.suena && !m.suena.fin) { m.fallas = 0; m.espera = 0; return; }
+  if (m.espera-- > 0) return;
+  m.espera = Math.min(++m.fallas, 10);
+  ponerMusica();
+}
+setInterval(guardiaDeMusica, 2000);
 // Ningún teléfono deja sonar nada antes del primer toque. Tras una llamada, el siguiente toque la despierta de nuevo.
 function despertarMusica() {
   const m = MUSICA;
   if (document.hidden) return;
+  if (m.ctx && m.rota) {
+    if (m.suena) { m.suena.fin = true; clearInterval(m.suena.reloj); }
+    m.ctx.close().catch(() => {});
+    Object.assign(m, { ctx: null, suena: null, rota: false, quieta: 0, iba: -1 });
+  }
   if (!m.ctx) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
@@ -2143,6 +2175,7 @@ document.addEventListener('visibilitychange', () => {
   if (!MUSICA.ctx) return;
   if (document.hidden) MUSICA.ctx.suspend().catch(() => {}); else despertarMusica();
 });
+for (const q of ['pageshow', 'focus']) window.addEventListener(q, () => { if (MUSICA.ctx) despertarMusica(); });
 
 </script>
 <script src="index.js?v=5ea5efb49803d36d"></script>
