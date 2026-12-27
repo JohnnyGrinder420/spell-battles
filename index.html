@@ -137,7 +137,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '70eb20e433', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '7cbf6cdb58', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -1335,7 +1335,7 @@ let trayendo = null, miCodigo = '', enCuenta = false, porAgregar = '';
 function traerNube() {
   trayendo = trayendo || new Promise((listo, mal) => {
     const s = document.createElement('script');
-    s.src = 'nube.js?v=eeb12d7f9c49fcc4';
+    s.src = 'nube.js?v=b8c4ee09687aaad0';
     s.onload = () => listo(window.Nube);
     s.onerror = () => { trayendo = null; s.remove(); mal(new Error('no bajó')); };
     document.head.append(s);
@@ -1954,7 +1954,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda únicamente lo que llegó sano: la huella se vuelve a calcular al recibirlo.
-const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "05922c7af263bcb9", "figuras.bin": "891b3c7b108d3fab", "islas.bin": "bc5b56bdb788ac83", "arenas.bin": "caa5449d114b171f", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "4b219a981fd18c93", "musica_isla.bin": "80853c44f89e3a18", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "63c91dc718f40808", "figuras.bin": "891b3c7b108d3fab", "islas.bin": "115bd19913d0931f", "arenas.bin": "caa5449d114b171f", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "4b219a981fd18c93", "musica_isla.bin": "80853c44f89e3a18", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 async function sano(que, datos) {
   try {
