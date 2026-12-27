@@ -1,4 +1,4 @@
-Spell Battles usa el motor Godot Engine y la letra Fredoka.
+Spell Bait usa el motor Godot Engine y la letra Fredoka.
 
 La música de la isla y la de la pelea contra El Rey Supremo son arreglos propios de la Canzonetta del Concierto para
 violín op. 35 de Piotr Ilich Chaikovski (1878, dominio público), con notas de la partitura de Mutopia tipografiada por

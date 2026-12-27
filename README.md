@@ -1,6 +1,6 @@
-# Spell Battles
+# Spell Bait
 
-Prototipo de un juego de magia y tablero, para jugar en el navegador.
+Un juego de magia y tablero, para jugar en el navegador.
 
 Se juega en https://johnnygrinder420.github.io/spell-battles/
 
