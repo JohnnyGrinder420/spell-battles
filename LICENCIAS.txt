@@ -1,5 +1,9 @@
 Spell Battles usa el motor Godot Engine y la letra Fredoka.
 
+La música de la pelea contra El Rey Supremo es un arreglo propio de la Canzonetta del Concierto para violín op. 35 de
+Piotr Ilich Chaikovski (1878, dominio público), con notas de la partitura de Mutopia tipografiada por Will Oram
+(dominio público). El resto de la música y los sonidos son originales.
+
 === Godot Engine (https://godotengine.org/license) ===
 
 Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
