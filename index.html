@@ -57,7 +57,7 @@
   .hoja #sala_codigo { text-transform: uppercase; text-align: center; font-size: 28px; font-weight: 800; letter-spacing: .2em; }
   .hoja .vista { display: grid; gap: 14px; }
   .hoja .vista p { margin: 0; }
-  #gira { position: fixed; left: 0; top: 0; width: 100%; height: max(100%, 100vh); z-index: 5; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; background: #0d2f33; touch-action: none; }
+  #gira { position: fixed; left: 0; top: 0; width: 100%; height: max(100%, 100vh); z-index: 5; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 0 24px; text-align: center; background: #0d2f33; touch-action: none; }
   #gira svg { width: 120px; height: 120px; }
   #gira b { font-size: 28px; }
   #gira span { font-size: 18px; opacity: .85; }
@@ -66,9 +66,38 @@
   [hidden] { display: none !important; }
 </style>
 <script>
+// En qué idioma va todo: el que se eligió en Ajustes (vista/puente.gd lo deja en "spell_battles_idioma") o el del teléfono.
+// El juego lee el resultado en IDIOMA (logica/idioma.gd). La llave de cada texto es el original en español.
+const IDIOMA = (() => {
+  const de = (c) => /^es/i.test(c) ? (/^es[-_]uy/i.test(c) ? 'es_UY' : 'es') : /^pt/i.test(c) ? 'pt_BR' : 'en';
+  const suyo = de((navigator.languages && navigator.languages[0]) || navigator.language || 'es');
+  try {
+    let x = localStorage.getItem('spell_battles_idioma');
+    // Quien ya jugaba antes de que hubiera idiomas sigue en español, aunque su teléfono esté en otro.
+    if (!x) localStorage.setItem('spell_battles_idioma', x = localStorage.getItem('spell_battles') && !suyo.startsWith('es') ? 'es' : 'auto');
+    if (/^(es|es_UY|en|pt_BR)$/.test(x)) return x;
+  } catch (e) {}
+  return suyo;
+})();
+window.IDIOMA = IDIOMA; // una constante de la página no se ve desde el juego
+document.documentElement.lang = IDIOMA.replace('_', '-');
+const TEXTOS = ({"en":{"Junta tu equipo, enciende hechizos y gana la batalla. Prototipo jugable en el navegador.":"Build your team, ignite spells and win the battle. Playable prototype in your browser.","Junta tu equipo, enciende hechizos y gana la batalla.":"Build your team, ignite spells and win the battle.","Este juego necesita un navegador más nuevo.":"This game needs a newer browser.","Ábrelo en Chrome":"Open it in Chrome","Estás viendo el juego dentro de otra app. Ahí no se puede instalar, y lo que ganes se puede perder.":"You're viewing the game inside another app. It can't be installed there, and you could lose what you earn.","Abrir en Chrome":"Open in Chrome","Copiar el enlace":"Copy the link","Seguir aquí":"Stay here","Endereza el celular":"Turn your phone upright","Spell Battles se juega con el teléfono derecho.":"Spell Battles is played with the phone upright.","Agrégalo a tu pantalla de inicio":"Add it to your Home Screen","Así se abre como una app y tus monedas quedan guardadas. Hazlo antes de jugar: lo que ganes en esta página no pasa al ícono.":"It opens like an app and your coins stay saved. Do it before you play: what you earn on this page doesn't carry over to the icon.","Toca Compartir {compartir}. Si no lo ves, está en el menú junto a la dirección de la página.":"Tap Share {compartir}. If you can't see it, it's in the menu next to the page address.","Baja un poco y elige <b>Agregar a Inicio<\/b>.":"Scroll down a little and choose <b>Add to Home Screen<\/b>.","Abre el juego desde su ícono.":"Open the game from its icon.","Jugar aquí por ahora":"Play here for now","Instala Spell Battles":"Install Spell Battles","Queda con su ícono y se abre a pantalla completa, como cualquier app. Lo que ganes aquí también estará ahí.":"It gets its own icon and opens full screen, like any app. What you earn here will be there too.","Instalar":"Install","¿Se queda en “Instalando…”? Quien lo instala es tu teléfono: carga la batería, reinícialo si tiene una actualización esperando y prueba otra vez. Mientras tanto puedes jugar aquí.":"Stuck on “Installing…”? Your phone does the installing: charge the battery, restart it if an update is waiting, and try again. Meanwhile you can play here.","Te mandaron un reto":"You've been challenged","Juégalo desde el ícono de Spell Battles: ahí están tus monedas y tus skins.":"Play it from the Spell Battles icon: your coins and skins are there.","Toca <b>Copiar el reto<\/b>, aquí abajo.":"Tap <b>Copy the challenge<\/b>, below.","Abre el juego desde su ícono. Si todavía no lo tienes, toca Compartir {compartir} y elige <b>Agregar a Inicio<\/b>.":"Open the game from its icon. If you don't have it yet, tap Share {compartir} and choose <b>Add to Home Screen<\/b>.","Entra a <b>Amigos<\/b> y toca <b>Pegar un reto<\/b>.":"Go to <b>Friends<\/b> and tap <b>Paste a challenge<\/b>.","Copiar el reto":"Copy the challenge","Pelear aquí mismo":"Fight right here","Te esperan para pelear en vivo":"Someone's waiting to fight live","Abre el juego desde su ícono: ahí están tus monedas y tus skins.":"Open the game from its icon: your coins and skins are there.","Entra a <b>Amigos<\/b> y toca <b>Jugar en vivo<\/b>.":"Go to <b>Friends<\/b> and tap <b>Play live<\/b>.","Escribe este código y toca <b>Entrar<\/b>.":"Enter this code and tap <b>Join<\/b>.","Jugar aquí mismo":"Play right here","Tu nombre":"Your name","Crear sala casual":"Create casual room","Crear duelo por puntos":"Create duel for points","En un duelo, quien gana sube y quien pierde baja. Son puntos aparte: no tocan tus copas.":"In a duel, the winner goes up and the loser goes down. These points are separate: they don't touch your trophies.","¿Tu amigo ya creó una? Escribe su código":"Did your friend already create one? Enter their code","Entrar":"Join","Mandar el código":"Send the code","Copiar la invitación":"Copy the invite","Volver al juego":"Back to the game","Agregar un amigo":"Add a friend","Primero, tu nombre. Así te verán tus amigos":"First, your name. This is how friends will see you","Seguir":"Continue","¿Te dio su código? Escríbelo aquí":"Got their code? Enter it here","Agregar":"Add","O mándale el tuyo. Basta con que uno de los dos escriba el código del otro.":"Or send them yours. Only one of you needs to enter the other's code.","Mandar mi código":"Send my code","Copiar":"Copy","Quieren ser tu amigo en Spell Battles":"Someone wants to be your friend in Spell Battles","Abre el juego desde su ícono: ahí están tus monedas y tus skins. Si todavía no lo tienes, toca Compartir {compartir} y elige <b>Agregar a Inicio<\/b>.":"Open the game from its icon: your coins and skins are there. If you don't have it yet, tap Share {compartir} and choose <b>Add to Home Screen<\/b>.","Entra a <b>Amigos<\/b> y toca <b>Agregar amigo<\/b>.":"Go to <b>Friends<\/b> and tap <b>Add friend<\/b>.","Escribe este código.":"Enter this code.","Agregarlo aquí mismo":"Add them right here","Se guarda solo: monedas, copas, pase, skins, isla, historial y lo exclusivo.":"It saves itself: coins, trophies, pass, skins, island, history and exclusives.","Con este código lo recuperas si borras el ícono o cambias de celular. No se lo des a nadie.":"This code brings it all back if you delete the icon or change phones. Don't give it to anyone.","Copiar mi código":"Copy my code","Usar otro código":"Use another code","Pega el código de respaldo que copiaste en tu otro ícono o celular. Está allá en Ajustes, en Respaldo de tu progreso.":"Paste the backup code you copied on your other icon or phone. It's there in Settings, under Progress backup.","Código de respaldo":"Backup code","Pegar":"Paste","Buscar":"Search","Traer este progreso":"Bring this progress","Seguir con el de este teléfono":"Keep the one on this phone","Manda tu equipo":"Send your team","Tu amigo verá tu nombre, tu arena, tus skins y el equipo de tu última partida.":"Your friend will see your name, your arena, your skins and the team from your last match.","Enviar":"Send","Copiar el mensaje":"Copy the message","Así te ven tus amigos y rivales":"How friends and rivals see you","Guardar":"Save","¿Tienes un código especial?":"Got a special code?","Usar el código":"Use the code","Pega el reto":"Paste challenge","El mensaje con el reto":"Challenge message","También puedes mantener el dedo aquí y elegir Pegar.":"You can also hold your finger here and choose Paste.","Pelear":"Fight","Toca el menú <b>☰<\/b>, abajo a la derecha.":"Tap the <b>☰<\/b> menu, at the bottom right.","Elige <b>Agregar a<\/b> y después <b>Pantalla de inicio<\/b>.":"Choose <b>Add to<\/b> and then <b>Home screen<\/b>.","Confirma con <b>Agregar<\/b> o <b>Instalar<\/b>, y ábrelo desde su ícono.":"Confirm with <b>Add<\/b> or <b>Install<\/b>, and open it from its icon.","Toca el menú <b>⋮<\/b>, arriba a la derecha.":"Tap the <b>⋮<\/b> menu, at the top right.","Elige <b>Instalar app<\/b> o <b>Agregar a la pantalla principal<\/b>.":"Choose <b>Install app<\/b> or <b>Add to Home screen<\/b>.","Confirma con <b>Instalar<\/b>, y ábrelo desde su ícono.":"Confirm with <b>Install<\/b>, and open it from its icon.","Copiado. Pégalo en Chrome":"Copied. Paste it in Chrome","No se pudo copiar":"Couldn't copy","Copiado. Ahora abre el ícono":"Copied. Now open the icon","Primero escribe tu nombre.":"Enter your name first.","Si ya tienes el juego en tu pantalla de inicio, copia este mensaje entero y pégalo en Amigos. Si no, abre el enlace:":"If you already have the game on your home screen, copy this entire message and paste it in Friends. If not, open the link:","No se pudo abrir el menú. Usa Copiar el mensaje.":"Couldn't open the menu. Use Copy the message.","Copiado. Pégalo en el chat con tu amigo.":"Copied. Paste it in the chat with your friend.","No se pudo copiar.":"Couldn't copy.","Mantén el dedo sobre el cuadro blanco y elige Pegar.":"Hold your finger on the white box and choose Paste.","Jugar en vivo":"Play live","El código son 4 letras.":"The code is 4 letters.","Tu duelo por puntos":"Your duel for points","Tu sala":"Your room","Buscando la sala":"Looking for the room","Mándale este código a tu amigo y vuelve aquí. La pelea parte sola cuando entre.":"Send this code to your friend and come back here. The fight starts as soon as they join.","No hay conexión. Revisa tu internet.":"No connection. Check your internet.","Conectando…":"Connecting…","Esperando a tu amigo…":"Waiting for your friend…","Todavía no aparece. Revisa el código, y que tu amigo tenga el juego abierto en su sala.":"Not there yet. Check the code, and that your friend has the game open in their room.","Buscando a tu amigo…":"Looking for your friend…","En esa sala ya hay dos jugadores.":"There are already two players in that room.","Tu amigo tiene una versión anterior del juego. Que lo cierre por completo y lo abra otra vez.":"Your friend has an older version of the game. Ask them to close it completely and open it again.","Hay una versión nueva del juego. Poniéndolo al día…":"There's a new version of the game. Updating…","No se pudo abrir la sala. Prueba otra vez.":"Couldn't open the room. Try again.","No hay conexión con el servidor de amigos. Revisa tu internet y prueba otra vez.":"Can't reach the friends server. Check your internet and try again.","Ese es tu propio código. Escribe el de tu amigo.":"That's your own code. Enter your friend's.","Ese código no existe. Revisa las 6 letras.":"That code doesn't exist. Check the 6 letters.","Ya son amigos.":"You're already friends.","El código de respaldo son 20 letras y números.":"The backup code is 20 letters and numbers.","Ese código existe, pero no tiene nada guardado.":"That code exists, but it has nothing saved.","Sin conexión":"Offline","¡Listo! Ya son amigos.":"Done! You're friends now.","Ese código no existe. Revisa que esté entero.":"That code doesn't exist. Check that it's complete.","El código son 6 letras y números.":"The code is 6 letters and numbers.","Buscando…":"Searching…","Agrégame en Spell Battles. Mi código de amigo:":"Add me in Spell Battles. My friend code:","Abre el juego, entra a Amigos, toca Agregar amigo y escríbelo. Si no lo tienes, entra por aquí:":"Open the game, go to Friends, tap Add friend and enter it. If you don't have it, get it here:","No se pudo":"Didn't work","Trae tu progreso":"Bring your progress","Sin código todavía":"No code yet","Última copia: {1}.":"Last backup: {1}.","La primera copia se está haciendo.":"The first backup is being made.","Para empezar, ponte un nombre.":"To start, pick a name.","Tu progreso guardado":"Your saved progress","Respaldo de tu progreso":"Progress backup","Mi código de respaldo de Spell Battles (no se lo des a nadie):":"My Spell Battles backup code (don't give it to anyone):","Código copiado":"Code copied","Jugaste más en otro lado":"More progress elsewhere","¡Lo encontramos!":"Found it!","Es tu mismo perfil, en otro ícono o teléfono. Elige con cuál sigues: el otro se pierde.":"It's your same profile, on another icon or phone. Choose which one to keep: the other is lost.","Va a reemplazar lo que tienes en este teléfono.":"It will replace what you have on this phone.","Trayendo…":"Bringing it…","Primero ponte un nombre.":"Pick a name first.","Esa invitación ya se usó.":"That invite was already used.","No se pudo conectar. Puede que ya no esté esperando.":"Couldn't connect. They may not be waiting anymore.","Te espero para pelear en vivo":"I'm waiting to fight you live",", en un duelo por puntos,":", in a duel for points,","en Spell Battles. Código:":"in Spell Battles. Code:","Abre el juego, entra a Amigos, toca Jugar en vivo y escribe el código. Si no lo tienes, entra por aquí:":"Open the game, go to Friends, tap Play live and enter the code. If you don't have it, get it here:","Copiada. Pégala en el chat":"Copied. Paste it in the chat","No se pudo bajar el juego completo. Revisa tu conexión.":"Couldn't download the whole game. Check your connection.","Este celular necesita iOS 16.4 o más nuevo para el juego.":"This phone needs iOS 16.4 or newer for the game.","Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.":"This browser can't show the game in 3D. Try an up-to-date Chrome or Safari.","No se pudo cargar el juego. Revisa tu conexión y prueba otra vez.":"Couldn't load the game. Check your connection and try again.","Intentar otra vez":"Try again","Toca la pantalla y lanza magia mientras esperas.":"Tap the screen and cast magic while you wait.","Tres cartas iguales y tu guerrero termina convertido en criatura.":"Three matching cards turn your warrior into a creature.","Dos elementos distintos, uno al lado del otro, encienden un hechizo.":"Two different elements, side by side, ignite a spell.","Junta los tres de un mismo elemento y cae un trío: el golpe más fuerte.":"Bring together three of one element for a trio: the strongest blow.","El maná no se guarda de una ronda a otra. ¡Gástalo todo!":"Mana doesn't carry over between rounds. Spend it all!","A los que vuelan solo les pegan los magos, los hechizos y otros que vuelan.":"Only mages, spells and other flyers can hit those that fly.","En la pelea tienes un toque mágico: úsalo para salvar a quien esté por caer.":"In the fight you have one magic touch: use it to save someone about to fall.","¿Perdiste? Mira la repetición en Mi perfil y descubre por qué.":"Lost? Watch the replay in My profile and find out why.","Cancelar":"Cancel","Copiado":"Copied","Sin nombre":"No name","copa":"trophy","copas":"trophies","moneda":"coin","monedas":"coins","partida":"match","partidas":"matches","{1}: {2}, {3} y {4}. Copia de {5}.":"{1}: {2}, {3} and {4}. Backup from {5}."},"es_UY":{"Junta tu equipo, enciende hechizos y gana la batalla. Prototipo jugable en el navegador.":"Armá tu equipo, encendé hechizos y ganá la batalla. Prototipo jugable en el navegador.","Junta tu equipo, enciende hechizos y gana la batalla.":"Armá tu equipo, encendé hechizos y ganá la batalla.","Ábrelo en Chrome":"Abrilo en Chrome","Seguir aquí":"Seguir acá","Endereza el celular":"Enderezá el celular","Agrégalo a tu pantalla de inicio":"Agregalo a tu pantalla de inicio","Así se abre como una app y tus monedas quedan guardadas. Hazlo antes de jugar: lo que ganes en esta página no pasa al ícono.":"Así se abre como una app y tus monedas quedan guardadas. Hacelo antes de jugar: lo que ganes en esta página no pasa al ícono.","Toca Compartir {compartir}. Si no lo ves, está en el menú junto a la dirección de la página.":"Tocá Compartir {compartir}. Si no lo ves, está en el menú junto a la dirección de la página.","Baja un poco y elige <b>Agregar a Inicio<\/b>.":"Bajá un poco y elegí <b>Agregar a Inicio<\/b>.","Abre el juego desde su ícono.":"Abrí el juego desde su ícono.","Jugar aquí por ahora":"Jugar acá por ahora","Instala Spell Battles":"Instalá Spell Battles","Queda con su ícono y se abre a pantalla completa, como cualquier app. Lo que ganes aquí también estará ahí.":"Queda con su ícono y se abre a pantalla completa, como cualquier app. Lo que ganes acá también estará ahí.","¿Se queda en “Instalando…”? Quien lo instala es tu teléfono: carga la batería, reinícialo si tiene una actualización esperando y prueba otra vez. Mientras tanto puedes jugar aquí.":"¿Se queda en “Instalando…”? Quien lo instala es tu teléfono: cargá la batería, reinicialo si tiene una actualización esperando y probá otra vez. Mientras tanto podés jugar acá.","Juégalo desde el ícono de Spell Battles: ahí están tus monedas y tus skins.":"Jugalo desde el ícono de Spell Battles: ahí están tus monedas y tus skins.","Toca <b>Copiar el reto<\/b>, aquí abajo.":"Tocá <b>Copiar el reto<\/b>, acá abajo.","Abre el juego desde su ícono. Si todavía no lo tienes, toca Compartir {compartir} y elige <b>Agregar a Inicio<\/b>.":"Abrí el juego desde su ícono. Si todavía no lo tenés, tocá Compartir {compartir} y elegí <b>Agregar a Inicio<\/b>.","Entra a <b>Amigos<\/b> y toca <b>Pegar un reto<\/b>.":"Entrá a <b>Amigos<\/b> y tocá <b>Pegar un reto<\/b>.","Pelear aquí mismo":"Pelear acá mismo","Abre el juego desde su ícono: ahí están tus monedas y tus skins.":"Abrí el juego desde su ícono: ahí están tus monedas y tus skins.","Entra a <b>Amigos<\/b> y toca <b>Jugar en vivo<\/b>.":"Entrá a <b>Amigos<\/b> y tocá <b>Jugar en vivo<\/b>.","Escribe este código y toca <b>Entrar<\/b>.":"Escribí este código y tocá <b>Entrar<\/b>.","Jugar aquí mismo":"Jugar acá mismo","¿Tu amigo ya creó una? Escribe su código":"¿Tu amigo ya creó una? Escribí su código","¿Te dio su código? Escríbelo aquí":"¿Te dio su código? Escribilo acá","O mándale el tuyo. Basta con que uno de los dos escriba el código del otro.":"O mandale el tuyo. Basta con que uno de los dos escriba el código del otro.","Abre el juego desde su ícono: ahí están tus monedas y tus skins. Si todavía no lo tienes, toca Compartir {compartir} y elige <b>Agregar a Inicio<\/b>.":"Abrí el juego desde su ícono: ahí están tus monedas y tus skins. Si todavía no lo tenés, tocá Compartir {compartir} y elegí <b>Agregar a Inicio<\/b>.","Entra a <b>Amigos<\/b> y toca <b>Agregar amigo<\/b>.":"Entrá a <b>Amigos<\/b> y tocá <b>Agregar amigo<\/b>.","Escribe este código.":"Escribí este código.","Agregarlo aquí mismo":"Agregarlo acá mismo","Con este código lo recuperas si borras el ícono o cambias de celular. No se lo des a nadie.":"Con este código lo recuperás si borrás el ícono o cambiás de celular. No se lo des a nadie.","Pega el código de respaldo que copiaste en tu otro ícono o celular. Está allá en Ajustes, en Respaldo de tu progreso.":"Pegá el código de respaldo que copiaste en tu otro ícono o celular. Está allá en Ajustes, en Respaldo de tu progreso.","Manda tu equipo":"Mandá tu equipo","¿Tienes un código especial?":"¿Tenés un código especial?","Pega el reto":"Pegá el reto","También puedes mantener el dedo aquí y elegir Pegar.":"También podés mantener el dedo acá y elegir Pegar.","Toca el menú <b>☰<\/b>, abajo a la derecha.":"Tocá el menú <b>☰<\/b>, abajo a la derecha.","Elige <b>Agregar a<\/b> y después <b>Pantalla de inicio<\/b>.":"Elegí <b>Agregar a<\/b> y después <b>Pantalla de inicio<\/b>.","Confirma con <b>Agregar<\/b> o <b>Instalar<\/b>, y ábrelo desde su ícono.":"Confirmá con <b>Agregar<\/b> o <b>Instalar<\/b>, y abrilo desde su ícono.","Toca el menú <b>⋮<\/b>, arriba a la derecha.":"Tocá el menú <b>⋮<\/b>, arriba a la derecha.","Elige <b>Instalar app<\/b> o <b>Agregar a la pantalla principal<\/b>.":"Elegí <b>Instalar app<\/b> o <b>Agregar a la pantalla principal<\/b>.","Confirma con <b>Instalar<\/b>, y ábrelo desde su ícono.":"Confirmá con <b>Instalar<\/b>, y abrilo desde su ícono.","Copiado. Pégalo en Chrome":"Copiado. Pegalo en Chrome","Copiado. Ahora abre el ícono":"Copiado. Ahora abrí el ícono","Si ya tienes el juego en tu pantalla de inicio, copia este mensaje entero y pégalo en Amigos. Si no, abre el enlace:":"Si ya tenés el juego en tu pantalla de inicio, copiá este mensaje entero y pegalo en Amigos. Si no, abrí el enlace:","No se pudo abrir el menú. Usa Copiar el mensaje.":"No se pudo abrir el menú. Usá Copiar el mensaje.","Copiado. Pégalo en el chat con tu amigo.":"Copiado. Pegalo en el chat con tu amigo.","Mantén el dedo sobre el cuadro blanco y elige Pegar.":"Mantené el dedo sobre el cuadro blanco y elegí Pegar.","Mándale este código a tu amigo y vuelve aquí. La pelea parte sola cuando entre.":"Mandale este código a tu amigo y volvé acá. La pelea arranca sola cuando entre.","No hay conexión. Revisa tu internet.":"No hay conexión. Revisá tu internet.","Todavía no aparece. Revisa el código, y que tu amigo tenga el juego abierto en su sala.":"Todavía no aparece. Revisá el código, y que tu amigo tenga el juego abierto en su sala.","No se pudo abrir la sala. Prueba otra vez.":"No se pudo abrir la sala. Probá otra vez.","No hay conexión con el servidor de amigos. Revisa tu internet y prueba otra vez.":"No hay conexión con el servidor de amigos. Revisá tu internet y probá otra vez.","Ese es tu propio código. Escribe el de tu amigo.":"Ese es tu propio código. Escribí el de tu amigo.","Ese código no existe. Revisa las 6 letras.":"Ese código no existe. Revisá las 6 letras.","¡Listo! Ya son amigos.":"¡Pronto! Ya son amigos.","Ese código no existe. Revisa que esté entero.":"Ese código no existe. Revisá que esté entero.","Agrégame en Spell Battles. Mi código de amigo:":"Agregame en Spell Battles. Mi código de amigo:","Abre el juego, entra a Amigos, toca Agregar amigo y escríbelo. Si no lo tienes, entra por aquí:":"Abrí el juego, entrá a Amigos, tocá Agregar amigo y escribilo. Si no lo tenés, entrá por acá:","Trae tu progreso":"Traé tu progreso","Para empezar, ponte un nombre.":"Para empezar, ponete un nombre.","Es tu mismo perfil, en otro ícono o teléfono. Elige con cuál sigues: el otro se pierde.":"Es tu mismo perfil, en otro ícono o teléfono. Elegí con cuál seguís: el otro se pierde.","Va a reemplazar lo que tienes en este teléfono.":"Va a reemplazar lo que tenés en este teléfono.","Primero ponte un nombre.":"Primero ponete un nombre.","Abre el juego, entra a Amigos, toca Jugar en vivo y escribe el código. Si no lo tienes, entra por aquí:":"Abrí el juego, entrá a Amigos, tocá Jugar en vivo y escribí el código. Si no lo tenés, entrá por acá:","Copiada. Pégala en el chat":"Copiada. Pegala en el chat","No se pudo bajar el juego completo. Revisa tu conexión.":"No se pudo bajar el juego completo. Revisá tu conexión.","Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.":"Este navegador no puede mostrar el juego en 3D. Probá con Chrome o Safari al día.","No se pudo cargar el juego. Revisa tu conexión y prueba otra vez.":"No se pudo cargar el juego. Revisá tu conexión y probá otra vez.","Toca la pantalla y lanza magia mientras esperas.":"Tocá la pantalla y lanzá magia mientras esperás.","Junta los tres de un mismo elemento y cae un trío: el golpe más fuerte.":"Juntá los tres de un mismo elemento y cae un trío: el golpe más fuerte.","El maná no se guarda de una ronda a otra. ¡Gástalo todo!":"El maná no se guarda de una ronda a otra. ¡Gastalo todo!","En la pelea tienes un toque mágico: úsalo para salvar a quien esté por caer.":"En la pelea tenés un toque mágico: usalo para salvar a quien esté por caer.","¿Perdiste? Mira la repetición en Mi perfil y descubre por qué.":"¿Perdiste? Mirá la repetición en Mi perfil y descubrí por qué."},"pt_BR":{"Junta tu equipo, enciende hechizos y gana la batalla. Prototipo jugable en el navegador.":"Monte seu time, acenda feitiços e vença a batalha. Protótipo jogável no navegador.","Junta tu equipo, enciende hechizos y gana la batalla.":"Monte seu time, acenda feitiços e vença a batalha.","Este juego necesita un navegador más nuevo.":"Este jogo precisa de um navegador mais novo.","Ábrelo en Chrome":"Abra no Chrome","Estás viendo el juego dentro de otra app. Ahí no se puede instalar, y lo que ganes se puede perder.":"Você está vendo o jogo dentro de outro app. Ali não dá para instalar, e o que você ganhar pode se perder.","Abrir en Chrome":"Abrir no Chrome","Copiar el enlace":"Copiar o link","Seguir aquí":"Continuar aqui","Endereza el celular":"Vire o celular em pé","Spell Battles se juega con el teléfono derecho.":"Spell Battles se joga com o celular em pé.","Agrégalo a tu pantalla de inicio":"Adicione à sua Tela de Início","Así se abre como una app y tus monedas quedan guardadas. Hazlo antes de jugar: lo que ganes en esta página no pasa al ícono.":"Assim ele abre como um app e suas moedas ficam guardadas. Faça antes de jogar: o que você ganhar nesta página não passa para o ícone.","Toca Compartir {compartir}. Si no lo ves, está en el menú junto a la dirección de la página.":"Toque em Compartilhar {compartir}. Se não aparecer, está no menu ao lado do endereço da página.","Baja un poco y elige <b>Agregar a Inicio<\/b>.":"Desça um pouco e escolha <b>Adicionar à Tela de Início<\/b>.","Abre el juego desde su ícono.":"Abra o jogo pelo ícone.","Jugar aquí por ahora":"Jogar aqui por enquanto","Instala Spell Battles":"Instale o Spell Battles","Queda con su ícono y se abre a pantalla completa, como cualquier app. Lo que ganes aquí también estará ahí.":"Fica com seu ícone e abre em tela cheia, como qualquer app. O que você ganhar aqui também vai estar lá.","Instalar":"Instalar","¿Se queda en “Instalando…”? Quien lo instala es tu teléfono: carga la batería, reinícialo si tiene una actualización esperando y prueba otra vez. Mientras tanto puedes jugar aquí.":"Travou em “Instalando…”? Quem instala é o seu celular: carregue a bateria, reinicie se houver uma atualização esperando e tente de novo. Enquanto isso, você pode jogar aqui.","Te mandaron un reto":"Chegou um desafio","Juégalo desde el ícono de Spell Battles: ahí están tus monedas y tus skins.":"Jogue pelo ícone do Spell Battles: ali estão suas moedas e skins.","Toca <b>Copiar el reto<\/b>, aquí abajo.":"Toque em <b>Copiar o desafio<\/b>, aqui embaixo.","Abre el juego desde su ícono. Si todavía no lo tienes, toca Compartir {compartir} y elige <b>Agregar a Inicio<\/b>.":"Abra o jogo pelo ícone. Se ainda não tem, toque em Compartilhar {compartir} e escolha <b>Adicionar à Tela de Início<\/b>.","Entra a <b>Amigos<\/b> y toca <b>Pegar un reto<\/b>.":"Entre em <b>Amigos<\/b> e toque em <b>Colar um desafio<\/b>.","Copiar el reto":"Copiar o desafio","Pelear aquí mismo":"Lutar aqui mesmo","Te esperan para pelear en vivo":"Esperam você para lutar","Abre el juego desde su ícono: ahí están tus monedas y tus skins.":"Abra o jogo pelo ícone: ali estão suas moedas e skins.","Entra a <b>Amigos<\/b> y toca <b>Jugar en vivo<\/b>.":"Entre em <b>Amigos<\/b> e toque em <b>Jogar ao vivo<\/b>.","Escribe este código y toca <b>Entrar<\/b>.":"Digite este código e toque em <b>Entrar<\/b>.","Jugar aquí mismo":"Jogar aqui mesmo","Tu nombre":"Seu nome","Crear sala casual":"Criar sala casual","Crear duelo por puntos":"Criar duelo por pontos","En un duelo, quien gana sube y quien pierde baja. Son puntos aparte: no tocan tus copas.":"Num duelo, quem vence sobe e quem perde desce. São pontos à parte: não mexem nos seus troféus.","¿Tu amigo ya creó una? Escribe su código":"Seu amigo já criou uma? Digite o código dele","Entrar":"Entrar","Mandar el código":"Mandar o código","Copiar la invitación":"Copiar o convite","Volver al juego":"Voltar ao jogo","Agregar un amigo":"Adicionar um amigo","Primero, tu nombre. Así te verán tus amigos":"Primeiro, seu nome. É assim que seus amigos vão ver você","Seguir":"Continuar","¿Te dio su código? Escríbelo aquí":"Ele passou o código? Digite aqui","Agregar":"Adicionar","O mándale el tuyo. Basta con que uno de los dos escriba el código del otro.":"Ou mande o seu. Basta que um dos dois digite o código do outro.","Mandar mi código":"Mandar meu código","Copiar":"Copiar","Quieren ser tu amigo en Spell Battles":"Querem ser seu amigo no Spell Battles","Abre el juego desde su ícono: ahí están tus monedas y tus skins. Si todavía no lo tienes, toca Compartir {compartir} y elige <b>Agregar a Inicio<\/b>.":"Abra o jogo pelo ícone: ali estão suas moedas e skins. Se ainda não tem, toque em Compartilhar {compartir} e escolha <b>Adicionar à Tela de Início<\/b>.","Entra a <b>Amigos<\/b> y toca <b>Agregar amigo<\/b>.":"Entre em <b>Amigos<\/b> e toque em <b>Adicionar amigo<\/b>.","Escribe este código.":"Digite este código.","Agregarlo aquí mismo":"Adicionar aqui mesmo","Se guarda solo: monedas, copas, pase, skins, isla, historial y lo exclusivo.":"É salvo sozinho: moedas, troféus, passe, skins, ilha, histórico e os exclusivos.","Con este código lo recuperas si borras el ícono o cambias de celular. No se lo des a nadie.":"Com este código você recupera tudo se apagar o ícone ou trocar de celular. Não passe para ninguém.","Copiar mi código":"Copiar meu código","Usar otro código":"Usar outro código","Pega el código de respaldo que copiaste en tu otro ícono o celular. Está allá en Ajustes, en Respaldo de tu progreso.":"Cole o código de backup que você copiou no outro ícone ou celular. Está lá em Ajustes, em Backup do seu progresso.","Código de respaldo":"Código de backup","Pegar":"Colar","Buscar":"Buscar","Traer este progreso":"Trazer este progresso","Seguir con el de este teléfono":"Continuar com o deste celular","Manda tu equipo":"Mande seu time","Tu amigo verá tu nombre, tu arena, tus skins y el equipo de tu última partida.":"Seu amigo vai ver seu nome, sua arena, suas skins e o time da sua última partida.","Enviar":"Enviar","Copiar el mensaje":"Copiar a mensagem","Así te ven tus amigos y rivales":"Como amigos e rivais veem você","Guardar":"Salvar","¿Tienes un código especial?":"Tem um código especial?","Usar el código":"Usar o código","Pega el reto":"Cole o desafio","El mensaje con el reto":"Mensagem do desafio","También puedes mantener el dedo aquí y elegir Pegar.":"Você também pode manter o dedo aqui e escolher Colar.","Pelear":"Lutar","Toca el menú <b>☰<\/b>, abajo a la derecha.":"Toque no menu <b>☰<\/b>, embaixo à direita.","Elige <b>Agregar a<\/b> y después <b>Pantalla de inicio<\/b>.":"Escolha <b>Adicionar a<\/b> e depois <b>Tela inicial<\/b>.","Confirma con <b>Agregar<\/b> o <b>Instalar<\/b>, y ábrelo desde su ícono.":"Confirme com <b>Adicionar<\/b> ou <b>Instalar<\/b>, e abra pelo ícone.","Toca el menú <b>⋮<\/b>, arriba a la derecha.":"Toque no menu <b>⋮<\/b>, no alto à direita.","Elige <b>Instalar app<\/b> o <b>Agregar a la pantalla principal<\/b>.":"Escolha <b>Instalar app<\/b> ou <b>Adicionar à tela inicial<\/b>.","Confirma con <b>Instalar<\/b>, y ábrelo desde su ícono.":"Confirme com <b>Instalar<\/b>, e abra pelo ícone.","Copiado. Pégalo en Chrome":"Copiado. Cole no Chrome","No se pudo copiar":"Não deu para copiar","Copiado. Ahora abre el ícono":"Copiado. Agora abra o ícone","Primero escribe tu nombre.":"Primeiro digite seu nome.","Si ya tienes el juego en tu pantalla de inicio, copia este mensaje entero y pégalo en Amigos. Si no, abre el enlace:":"Se você já tem o jogo na tela inicial, copie esta mensagem inteira e cole em Amigos. Se não, abra o link:","No se pudo abrir el menú. Usa Copiar el mensaje.":"Não deu para abrir o menu. Use Copiar a mensagem.","Copiado. Pégalo en el chat con tu amigo.":"Copiado. Cole na conversa com seu amigo.","No se pudo copiar.":"Não deu para copiar.","Mantén el dedo sobre el cuadro blanco y elige Pegar.":"Mantenha o dedo no quadro branco e escolha Colar.","Jugar en vivo":"Jogar ao vivo","El código son 4 letras.":"O código são 4 letras.","Tu duelo por puntos":"Seu duelo por pontos","Tu sala":"Sua sala","Buscando la sala":"Procurando a sala","Mándale este código a tu amigo y vuelve aquí. La pelea parte sola cuando entre.":"Mande este código para seu amigo e volte aqui. A batalha começa sozinha quando ele entrar.","No hay conexión. Revisa tu internet.":"Sem conexão. Verifique sua internet.","Conectando…":"Conectando…","Esperando a tu amigo…":"Esperando seu amigo…","Todavía no aparece. Revisa el código, y que tu amigo tenga el juego abierto en su sala.":"Ainda não apareceu. Verifique o código, e se seu amigo está com o jogo aberto na sala dele.","Buscando a tu amigo…":"Procurando seu amigo…","En esa sala ya hay dos jugadores.":"Essa sala já tem dois jogadores.","Tu amigo tiene una versión anterior del juego. Que lo cierre por completo y lo abra otra vez.":"Seu amigo tem uma versão antiga do jogo. Peça para fechar por completo e abrir de novo.","Hay una versión nueva del juego. Poniéndolo al día…":"Há uma versão nova do jogo. Atualizando…","No se pudo abrir la sala. Prueba otra vez.":"Não deu para abrir a sala. Tente de novo.","No hay conexión con el servidor de amigos. Revisa tu internet y prueba otra vez.":"Sem conexão com o servidor de amigos. Verifique sua internet e tente de novo.","Ese es tu propio código. Escribe el de tu amigo.":"Esse é o seu próprio código. Digite o do seu amigo.","Ese código no existe. Revisa las 6 letras.":"Esse código não existe. Verifique as 6 letras.","Ya son amigos.":"Vocês já são amigos.","El código de respaldo son 20 letras y números.":"O código de backup são 20 letras e números.","Ese código existe, pero no tiene nada guardado.":"Esse código existe, mas não tem nada guardado.","Sin conexión":"Sem conexão","¡Listo! Ya son amigos.":"Pronto! Vocês já são amigos.","Ese código no existe. Revisa que esté entero.":"Esse código não existe. Veja se está inteiro.","El código son 6 letras y números.":"O código são 6 letras e números.","Buscando…":"Buscando…","Agrégame en Spell Battles. Mi código de amigo:":"Me adicione no Spell Battles. Meu código de amigo:","Abre el juego, entra a Amigos, toca Agregar amigo y escríbelo. Si no lo tienes, entra por aquí:":"Abra o jogo, entre em Amigos, toque em Adicionar amigo e digite. Se não tem, entre por aqui:","No se pudo":"Não deu","Trae tu progreso":"Traga seu progresso","Sin código todavía":"Ainda sem código","Última copia: {1}.":"Último backup: {1}.","La primera copia se está haciendo.":"O primeiro backup está sendo feito.","Para empezar, ponte un nombre.":"Para começar, escolha um nome.","Tu progreso guardado":"Seu progresso salvo","Respaldo de tu progreso":"Backup do seu progresso","Mi código de respaldo de Spell Battles (no se lo des a nadie):":"Meu código de backup do Spell Battles (não passe para ninguém):","Código copiado":"Código copiado","Jugaste más en otro lado":"Jogou mais em outro lado","¡Lo encontramos!":"Encontramos!","Es tu mismo perfil, en otro ícono o teléfono. Elige con cuál sigues: el otro se pierde.":"É o seu mesmo perfil, em outro ícone ou celular. Escolha com qual continuar: o outro se perde.","Va a reemplazar lo que tienes en este teléfono.":"Vai substituir o que você tem neste celular.","Trayendo…":"Trazendo…","Primero ponte un nombre.":"Primeiro escolha um nome.","Esa invitación ya se usó.":"Esse convite já foi usado.","No se pudo conectar. Puede que ya no esté esperando.":"Não deu para conectar. Talvez não esteja mais esperando.","Te espero para pelear en vivo":"Estou esperando você para lutar ao vivo",", en un duelo por puntos,":", num duelo por pontos,","en Spell Battles. Código:":"no Spell Battles. Código:","Abre el juego, entra a Amigos, toca Jugar en vivo y escribe el código. Si no lo tienes, entra por aquí:":"Abra o jogo, entre em Amigos, toque em Jogar ao vivo e digite o código. Se não tem, entre por aqui:","Copiada. Pégala en el chat":"Copiado. Cole na conversa","No se pudo bajar el juego completo. Revisa tu conexión.":"Não deu para baixar o jogo inteiro. Verifique sua conexão.","Este celular necesita iOS 16.4 o más nuevo para el juego.":"Este celular precisa do iOS 16.4 ou mais novo para o jogo.","Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.":"Este navegador não consegue mostrar o jogo em 3D. Tente com Chrome ou Safari atualizado.","No se pudo cargar el juego. Revisa tu conexión y prueba otra vez.":"Não deu para carregar o jogo. Verifique sua conexão e tente de novo.","Intentar otra vez":"Tentar de novo","Toca la pantalla y lanza magia mientras esperas.":"Toque na tela e lance magia enquanto espera.","Tres cartas iguales y tu guerrero termina convertido en criatura.":"Três cartas iguais e seu guerreiro acaba virando criatura.","Dos elementos distintos, uno al lado del otro, encienden un hechizo.":"Dois elementos diferentes, lado a lado, acendem um feitiço.","Junta los tres de un mismo elemento y cae un trío: el golpe más fuerte.":"Junte os três de um mesmo elemento e sai um trio: o golpe mais forte.","El maná no se guarda de una ronda a otra. ¡Gástalo todo!":"A mana não passa de uma rodada para outra. Gaste tudo!","A los que vuelan solo les pegan los magos, los hechizos y otros que vuelan.":"Quem voa só é atingido por magos, feitiços e outros que voam.","En la pelea tienes un toque mágico: úsalo para salvar a quien esté por caer.":"Na batalha você tem um toque mágico: use para salvar quem estiver para cair.","¿Perdiste? Mira la repetición en Mi perfil y descubre por qué.":"Perdeu? Veja o replay em Meu perfil e descubra por quê.","Cancelar":"Cancelar","Copiado":"Copiado","Sin nombre":"Sem nome","copa":"troféu","copas":"troféus","moneda":"moeda","monedas":"moedas","partida":"partida","partidas":"partidas","{1}: {2}, {3} y {4}. Copia de {5}.":"{1}: {2}, {3} e {4}. Backup de {5}."}})[IDIOMA] || {};
+// "{1}", "{2}"… son los datos que vienen después, en ese orden.
+function tx(texto, ...datos) { return (TEXTOS[texto] || texto).replace(/\{(\d)\}/g, (_, k) => datos[k - 1]); }
+// Traduce lo que ya está escrito en la página. {compartir} es el dibujo del botón Compartir del iPhone.
+function traducir(raiz) {
+  if (IDIOMA === 'es') return;
+  for (const el of raiz.querySelectorAll('h2, p, span, b, button, label, canvas, [aria-label], [placeholder]')) {
+    for (const a of ['aria-label', 'placeholder']) if (el.hasAttribute(a)) el.setAttribute(a, tx(el.getAttribute(a)));
+    const svg = el.querySelector('svg'), entero = (svg ? el.innerHTML.replace(svg.outerHTML, '{compartir}') : el.innerHTML).trim();
+    if (TEXTOS[entero]) { el.innerHTML = TEXTOS[entero].replace('{compartir}', svg ? svg.outerHTML : ''); continue; }
+    for (const n of el.childNodes) if (n.nodeType === 3 && TEXTOS[n.data.trim()]) n.data = n.data.replace(n.data.trim(), () => TEXTOS[n.data.trim()]);
+  }
+}
+
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '57e220ddf4', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '8c49b88062', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -191,14 +220,9 @@ if (PEDIDA) {
   </div>
 </div>
 <script>
-const CARGA = {
-  es: {
-    otra: 'Intentar otra vez',
-    consejos: ['Toca la pantalla y lanza magia mientras esperas.', 'Tres cartas iguales y tu guerrero termina convertido en criatura.', 'Dos elementos distintos, uno al lado del otro, encienden un hechizo.',
-      'Junta los tres de un mismo elemento y cae un trío: el golpe más fuerte.', 'El maná no se guarda de una ronda a otra. ¡Gástalo todo!', 'A los que vuelan solo les pegan los magos, los hechizos y otros que vuelan.',
-      'En la pelea tienes un toque mágico: úsalo para salvar a quien esté por caer.', '¿Perdiste? Mira la repetición en Mi perfil y descubre por qué.'],
-  },
-};
+const CONSEJOS = ['Toca la pantalla y lanza magia mientras esperas.', 'Tres cartas iguales y tu guerrero termina convertido en criatura.', 'Dos elementos distintos, uno al lado del otro, encienden un hechizo.',
+  'Junta los tres de un mismo elemento y cae un trío: el golpe más fuerte.', 'El maná no se guarda de una ronda a otra. ¡Gástalo todo!', 'A los que vuelan solo les pegan los magos, los hechizos y otros que vuelan.',
+  'En la pelea tienes un toque mágico: úsalo para salvar a quien esté por caer.', '¿Perdiste? Mira la repetición en Mi perfil y descubre por qué.'].map((x) => tx(x));
 // Cuánto va, de 0 a 1. Bajar el juego llega hasta 0,7; prepararlo, hasta el final (vista/calentar.gd llama aquí).
 let vaCarga = 0;
 function avance(k) {
@@ -228,13 +252,13 @@ function fallo(t) {
 (function () {
   // El lienzo espera escondido: si apareciera debajo a mitad de la carga, Safari volvería a armar toda la escena.
   document.getElementById('juego').style.visibility = 'hidden';
-  const c = document.getElementById('carga'), t = CARGA.es, azar = (a, b) => a + Math.random() * (b - a);
-  document.getElementById('otra').textContent = t.otra;
+  const c = document.getElementById('carga'), azar = (a, b) => a + Math.random() * (b - a);
+  document.getElementById('otra').textContent = tx('Intentar otra vez');
   document.getElementById('otra').addEventListener('click', () => location.reload());
   avance(0);
   // Consejos: empieza por el de lanzar magia y sigue en orden, cada cuatro segundos y medio.
-  const todo = t.consejos.length * 4.5;
-  document.getElementById('consejos').innerHTML = t.consejos.map((x, i) => `<span style="--todo:${todo}s;--e:${i * 4.5}s">${x}</span>`).join('');
+  const todo = CONSEJOS.length * 4.5;
+  document.getElementById('consejos').innerHTML = CONSEJOS.map((x, i) => `<span style="--todo:${todo}s;--e:${i * 4.5}s">${x}</span>`).join('');
   // El rayo que parte la pantalla: tres dibujos que se turnan.
   for (const rayo of c.querySelectorAll('.grieta')) {
     let d = '', ramas = '';
@@ -414,6 +438,7 @@ function fallo(t) {
   <button class="suave" data-cerrar>Volver al juego</button>
 </div></div>
 <script>
+traducir(document.body);
 'use strict';
 // Junta dos teléfonos en una sala con un código corto, para jugar en vivo.
 //
@@ -758,8 +783,8 @@ function pasosDeAndroid() {
   $('android_instalar').hidden = !instalar;
   $('android_pasos').hidden = !!instalar;
   const pasos = /SamsungBrowser/.test(navigator.userAgent)
-    ? ['Toca el menú <b>☰</b>, abajo a la derecha.', 'Elige <b>Agregar a</b> y después <b>Pantalla de inicio</b>.', 'Confirma con <b>Agregar</b> o <b>Instalar</b>, y ábrelo desde su ícono.']
-    : ['Toca el menú <b>⋮</b>, arriba a la derecha.', 'Elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.', 'Confirma con <b>Instalar</b>, y ábrelo desde su ícono.'];
+    ? [tx('Toca el menú <b>☰</b>, abajo a la derecha.'), tx('Elige <b>Agregar a</b> y después <b>Pantalla de inicio</b>.'), tx('Confirma con <b>Agregar</b> o <b>Instalar</b>, y ábrelo desde su ícono.')]
+    : [tx('Toca el menú <b>⋮</b>, arriba a la derecha.'), tx('Elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.'), tx('Confirma con <b>Instalar</b>, y ábrelo desde su ícono.')];
   $('android_pasos').innerHTML = pasos.map((t) => `<li><span>${t}</span></li>`).join('');
 }
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instalar = e; pasosDeAndroid(); });
@@ -777,7 +802,7 @@ $('android_instalar').addEventListener('click', async () => {
 });
 $('android_aqui').addEventListener('click', () => yaVisto('android'));
 $('afuera_chrome').addEventListener('click', () => { location.href = direccionEntera.replace(/^https?:/, 'intent:') + '#Intent;scheme=https;package=com.android.chrome;end'; });
-$('afuera_copiar').addEventListener('click', async () => { $('afuera_copiar').textContent = await copiar(direccionEntera) ? 'Copiado. Pégalo en Chrome' : 'No se pudo copiar'; });
+$('afuera_copiar').addEventListener('click', async () => { $('afuera_copiar').textContent = await copiar(direccionEntera) ? tx('Copiado. Pégalo en Chrome') : tx('No se pudo copiar'); });
 $('afuera_aqui').addEventListener('click', () => { $('afuera').hidden = true; });
 if (dentroDeOtra) $('afuera').hidden = false;
 else if (sePuedeInstalar() && !visto && !enlace && !invitacion && !deAmigo) instalarAbrir();
@@ -807,7 +832,7 @@ function retoDelEnlace() {
   return $('llego').hidden ? tomarEnlace() : '';
 }
 $('llego_copiar').addEventListener('click', async () => {
-  $('llego_copiar').textContent = await copiar(location.origin + location.pathname + enlace) ? 'Copiado. Ahora abre el ícono' : 'No se pudo copiar';
+  $('llego_copiar').textContent = await copiar(location.origin + location.pathname + enlace) ? tx('Copiado. Ahora abre el ícono') : tx('No se pudo copiar');
 });
 $('llego_aqui').addEventListener('click', () => {
   $('llego').hidden = true;
@@ -852,12 +877,12 @@ function retoEnviar(nombre, frase) {
 function mensaje() {
   const codigo = preguntar(window.retoFirmar, $('mandar_nombre').value);
   if (!codigo) {
-    $('mandar_nota').textContent = 'Primero escribe tu nombre.';
+    $('mandar_nota').textContent = tx('Primero escribe tu nombre.');
     $('mandar_nombre').focus();
     return '';
   }
   $('mandar_nota').textContent = '';
-  return saludo + '\nSi ya tienes el juego en tu pantalla de inicio, copia este mensaje entero y pégalo en Amigos. Si no, abre el enlace:\n'
+  return saludo + '\n' + tx('Si ya tienes el juego en tu pantalla de inicio, copia este mensaje entero y pégalo en Amigos. Si no, abre el enlace:') + '\n'
     + location.origin + location.pathname + '#reto=' + codigo;
 }
 $('mandar_ya').addEventListener('click', async () => {
@@ -867,12 +892,12 @@ $('mandar_ya').addEventListener('click', async () => {
     await navigator.share({ text });
     cerrarHojas();
   } catch (e) {
-    if (e.name !== 'AbortError') $('mandar_nota').textContent = 'No se pudo abrir el menú. Usa Copiar el mensaje.';
+    if (e.name !== 'AbortError') $('mandar_nota').textContent = tx('No se pudo abrir el menú. Usa Copiar el mensaje.');
   }
 });
 $('mandar_copiar').addEventListener('click', async () => {
   const text = mensaje();
-  if (text) $('mandar_nota').textContent = await copiar(text) ? 'Copiado. Pégalo en el chat con tu amigo.' : 'No se pudo copiar.';
+  if (text) $('mandar_nota').textContent = await copiar(text) ? tx('Copiado. Pégalo en el chat con tu amigo.') : tx('No se pudo copiar.');
 });
 $('mandar_nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 
@@ -904,7 +929,7 @@ $('pegar_ya').addEventListener('click', async () => {
     $('pegar_texto').value = t;
     recibir(t);
   } catch (e) {
-    $('pegar_nota').textContent = 'Mantén el dedo sobre el cuadro blanco y elige Pegar.';
+    $('pegar_nota').textContent = tx('Mantén el dedo sobre el cuadro blanco y elige Pegar.');
   }
 });
 $('pegar_texto').addEventListener('input', () => { $('pegar_pelear').disabled = !$('pegar_texto').value.trim(); });
@@ -938,10 +963,10 @@ function salaAbrir(nombre) {
 }
 function salaFormulario(nota) {
   clearInterval(relojSala);
-  $('sala_t').textContent = 'Jugar en vivo';
+  $('sala_t').textContent = tx('Jugar en vivo');
   $('sala_datos').hidden = false;
   $('sala_espera').hidden = true;
-  $('sala_salir').textContent = 'Volver al juego';
+  $('sala_salir').textContent = tx('Volver al juego');
   $('sala_nota').textContent = nota;
 }
 let porCopas = false;
@@ -950,32 +975,32 @@ async function salaEntrar(codigo, copas = false) {
   porCopas = copas;
   const perfil = preguntar(window.salaPerfil, $('sala_nombre').value, codigo === null ? (copas ? 'duelos' : 'casual') : '');
   if (!perfil) {
-    $('sala_nota').textContent = 'Primero escribe tu nombre.';
+    $('sala_nota').textContent = tx('Primero escribe tu nombre.');
     return $('sala_nombre').focus();
   }
   miNombre = $('sala_nombre').value;
   if (codigo !== null && Sala.limpiar(codigo).length !== Sala.LARGO) {
-    $('sala_nota').textContent = 'El código son 4 letras.';
+    $('sala_nota').textContent = tx('El código son 4 letras.');
     return $('sala_codigo').focus();
   }
   if (document.activeElement) document.activeElement.blur();
   sinDormir();
   const desde = Date.now(), creo = codigo === null;
   let red = 0;
-  $('sala_t').textContent = creo ? (copas ? 'Tu duelo por puntos' : 'Tu sala') : 'Buscando la sala';
+  $('sala_t').textContent = creo ? (copas ? tx('Tu duelo por puntos') : tx('Tu sala')) : tx('Buscando la sala');
   $('sala_letras').textContent = creo ? '····' : Sala.limpiar(codigo);
-  $('sala_que').textContent = creo ? 'Mándale este código a tu amigo y vuelve aquí. La pelea parte sola cuando entre.' : '';
+  $('sala_que').textContent = creo ? tx('Mándale este código a tu amigo y vuelve aquí. La pelea parte sola cuando entre.') : '';
   $('sala_que').hidden = !creo;
   $('sala_mandar').hidden = !creo || !navigator.share;
   $('sala_copiar').hidden = !creo;
   $('sala_copiar').className = navigator.share ? 'otro' : '';
   $('sala_datos').hidden = true;
   $('sala_espera').hidden = false;
-  $('sala_salir').textContent = 'Cancelar';
+  $('sala_salir').textContent = tx('Cancelar');
   const contar = () => {
     const van = Date.now() - desde;
-    $('sala_nota').textContent = !red ? (van > 12000 ? 'No hay conexión. Revisa tu internet.' : 'Conectando…')
-      : creo ? 'Esperando a tu amigo…' : van > 9000 ? 'Todavía no aparece. Revisa el código, y que tu amigo tenga el juego abierto en su sala.' : 'Buscando a tu amigo…';
+    $('sala_nota').textContent = !red ? (van > 12000 ? tx('No hay conexión. Revisa tu internet.') : tx('Conectando…'))
+      : creo ? tx('Esperando a tu amigo…') : van > 9000 ? tx('Todavía no aparece. Revisa el código, y que tu amigo tenga el juego abierto en su sala.') : tx('Buscando a tu amigo…');
   };
   clearInterval(relojSala);
   relojSala = setInterval(contar, 1000);
@@ -983,13 +1008,13 @@ async function salaEntrar(codigo, copas = false) {
   try {
     const letras = await Sala.abrir(codigo, { ...JSON.parse(perfil), v: VERSION }, (tipo, dato) => {
       if (tipo === 'red') { red = dato; if (!$('sala').hidden) contar(); return; }
-      if (tipo === 'llena') return salaFormulario('En esa sala ya hay dos jugadores.');
+      if (tipo === 'llena') return salaFormulario(tx('En esa sala ya hay dos jugadores.'));
       if (tipo === 'version') {
         Sala.cerrar(true);
-        salaFormulario('Tu amigo tiene una versión anterior del juego. Que lo cierre por completo y lo abra otra vez.');
+        salaFormulario(tx('Tu amigo tiene una versión anterior del juego. Que lo cierre por completo y lo abra otra vez.'));
         return void versionNueva().then((v) => {
           if (!v) return;
-          $('sala_nota').textContent = 'Hay una versión nueva del juego. Poniéndolo al día…';
+          $('sala_nota').textContent = tx('Hay una versión nueva del juego. Poniéndolo al día…');
           setTimeout(() => ponerAlDia(v, creo ? '' : '#sala=' + Sala.limpiar(codigo)), 1200);
         });
       }
@@ -999,7 +1024,7 @@ async function salaEntrar(codigo, copas = false) {
     $('sala_letras').textContent = letras;
   } catch (e) {
     console.error(e);
-    salaFormulario('No se pudo abrir la sala. Prueba otra vez.');
+    salaFormulario(tx('No se pudo abrir la sala. Prueba otra vez.'));
   }
 }
 // --- Amigos por internet y respaldo. El juego (vista/puente.gd) llama a nubePedir, amigoAbrir y respaldoAbrir, y deja puesta
@@ -1022,8 +1047,8 @@ async function nubePedir(que, datos) {
     await (que === 'empezar' || que === 'recuperar' ? N[que](datos[0], nubeCuenta) : N[que](...datos));
   } catch (e) { nubeCuenta('falla', { que: que === 'empezar' ? 'entrar' : que, porque: String(e) }); }
 }
-const PORQUE = { sin_red: 'No hay conexión con el servidor de amigos. Revisa tu internet y prueba otra vez.', propio: 'Ese es tu propio código. Escribe el de tu amigo.',
-  nadie: 'Ese código no existe. Revisa las 6 letras.', ya: 'Ya son amigos.', largo: 'El código de respaldo son 20 letras y números.', vacio: 'Ese código existe, pero no tiene nada guardado.' };
+const PORQUE = { sin_red: tx('No hay conexión con el servidor de amigos. Revisa tu internet y prueba otra vez.'), propio: tx('Ese es tu propio código. Escribe el de tu amigo.'),
+  nadie: tx('Ese código no existe. Revisa las 6 letras.'), ya: tx('Ya son amigos.'), largo: tx('El código de respaldo son 20 letras y números.'), vacio: tx('Ese código existe, pero no tiene nada guardado.') };
 function nubeCuenta(tipo, dato) {
   if (tipo === 'lista') {
     enCuenta = true;
@@ -1034,15 +1059,15 @@ function nubeCuenta(tipo, dato) {
   if (tipo === 'falla' && dato.que === 'entrar') {
     if (porAgregar) $('amigo_nota').textContent = PORQUE.sin_red;
     porAgregar = '';
-    if (!miCodigo) $('amigo_mio').textContent = 'Sin conexión';
+    if (!miCodigo) $('amigo_mio').textContent = tx('Sin conexión');
   }
   if (tipo === 'agregado' && !dato.callado) {
-    $('amigo_nota').textContent = dato.porque ? PORQUE[dato.porque] : '¡Listo! Ya son amigos.';
+    $('amigo_nota').textContent = dato.porque ? PORQUE[dato.porque] : tx('¡Listo! Ya son amigos.');
     if (!dato.porque) { $('amigo_codigo').value = ''; if (!$('amigo').hidden) setTimeout(cerrarHojas, 900); }
   }
   if (tipo === 'recuperado') {
     $('respaldo_ya').disabled = false;
-    if (dato.porque) $('respaldo_nota').textContent = dato.porque === 'nadie' ? 'Ese código no existe. Revisa que esté entero.' : PORQUE[dato.porque];
+    if (dato.porque) $('respaldo_nota').textContent = dato.porque === 'nadie' ? tx('Ese código no existe. Revisa que esté entero.') : PORQUE[dato.porque];
     else if (!$('respaldo').hidden) respaldoHallado(dato, false);
     return; // al juego le llega cuando se toca Traer
   }
@@ -1086,8 +1111,8 @@ $('amigo_listo').addEventListener('click', () => {
 function amigoAgregar(codigo) {
   codigo = String(codigo).toUpperCase().replace(/[^A-Z0-9]/g, '');
   porAgregar = '';
-  if (codigo.length !== 6) { $('amigo_nota').textContent = 'El código son 6 letras y números.'; return; }
-  $('amigo_nota').textContent = enCuenta ? 'Buscando…' : 'Conectando…';
+  if (codigo.length !== 6) { $('amigo_nota').textContent = tx('El código son 6 letras y números.'); return; }
+  $('amigo_nota').textContent = enCuenta ? tx('Buscando…') : tx('Conectando…');
   if (enCuenta) nubePedir('agregar', JSON.stringify([codigo]));
   else porAgregar = codigo; // la cuenta todavía se está creando: se agrega apenas esté
 }
@@ -1095,13 +1120,13 @@ $('amigo_ya').addEventListener('click', () => { if (document.activeElement) docu
 $('amigo_codigo').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('amigo_ya').click(); });
 $('amigo_nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('amigo_listo').click(); });
 function amigoMensaje() {
-  return 'Agrégame en Spell Battles. Mi código de amigo: ' + miCodigo + '\nAbre el juego, entra a Amigos, toca Agregar amigo y escríbelo. Si no lo tienes, entra por aquí:\n'
+  return tx('Agrégame en Spell Battles. Mi código de amigo:') + ' ' + miCodigo + '\n' + tx('Abre el juego, entra a Amigos, toca Agregar amigo y escríbelo. Si no lo tienes, entra por aquí:') + '\n'
     + location.origin + location.pathname + '#amigo=' + miCodigo;
 }
 $('amigo_mandar').addEventListener('click', () => { navigator.share({ text: amigoMensaje() }).catch(() => {}); });
 $('amigo_copiar').addEventListener('click', async () => {
-  $('amigo_copiar').textContent = await copiar(amigoMensaje()) ? 'Copiado' : 'No se pudo';
-  setTimeout(() => { $('amigo_copiar').textContent = 'Copiar'; }, 2500);
+  $('amigo_copiar').textContent = await copiar(amigoMensaje()) ? tx('Copiado') : tx('No se pudo');
+  setTimeout(() => { $('amigo_copiar').textContent = tx('Copiar'); }, 2500);
 });
 // El respaldo: "tuyo" muestra el código, "buscar" pide uno y "hallado" cuenta qué hay antes de traerlo.
 let hallado = null, sinJugar = false;
@@ -1115,25 +1140,25 @@ function respaldoAbrir(codigo, cuando, nuevo) {
   sinJugar = nuevo;
   $('respaldo_codigo').value = '';
   $('respaldo_volver').hidden = false;
-  if (nuevo) return respaldoVer('buscar', 'Trae tu progreso');
-  $('respaldo_mio').textContent = codigo ? codigo.replace(/(.{4})(?=.)/g, '$1 ') : 'Sin código todavía';
+  if (nuevo) return respaldoVer('buscar', tx('Trae tu progreso'));
+  $('respaldo_mio').textContent = codigo ? codigo.replace(/(.{4})(?=.)/g, '$1 ') : tx('Sin código todavía');
   $('respaldo_copiar').disabled = !codigo || !cuando; // sin copia hecha, el código no traería nada
-  $('respaldo_copiar').textContent = 'Copiar mi código';
-  $('respaldo_cuando').textContent = cuando ? `Última copia: ${cuando}.` : codigo ? 'La primera copia se está haciendo.' : 'Para empezar, ponte un nombre.';
-  respaldoVer('tuyo', 'Tu progreso guardado');
-  if (!cuando) $('respaldo_t').textContent = 'Respaldo de tu progreso';
+  $('respaldo_copiar').textContent = tx('Copiar mi código');
+  $('respaldo_cuando').textContent = cuando ? tx('Última copia: {1}.', cuando) : codigo ? tx('La primera copia se está haciendo.') : tx('Para empezar, ponte un nombre.');
+  respaldoVer('tuyo', tx('Tu progreso guardado'));
+  if (!cuando) $('respaldo_t').textContent = tx('Respaldo de tu progreso');
 }
 // Lo que se copia lleva una línea que explica qué es; de un texto así, o del código solo, salen las 20 letras.
 const codigoDeRespaldo = (t) => { const m = /(?:[A-HJ-NP-Z2-9]{4}[ -]?){5}/.exec(t); return (m ? m[0] : t).toUpperCase().replace(/[^A-Z0-9]/g, ''); };
 $('respaldo_copiar').addEventListener('click', async () => {
-  $('respaldo_copiar').textContent = await copiar('Mi código de respaldo de Spell Battles (no se lo des a nadie):\n' + $('respaldo_mio').textContent) ? 'Código copiado' : 'No se pudo copiar';
+  $('respaldo_copiar').textContent = await copiar(tx('Mi código de respaldo de Spell Battles (no se lo des a nadie):') + '\n' + $('respaldo_mio').textContent) ? tx('Código copiado') : tx('No se pudo copiar');
 });
-$('respaldo_otro').addEventListener('click', () => respaldoVer('buscar', 'Trae tu progreso'));
+$('respaldo_otro').addEventListener('click', () => respaldoVer('buscar', tx('Trae tu progreso')));
 function respaldoBuscar() {
   if (document.activeElement) document.activeElement.blur();
   const codigo = codigoDeRespaldo($('respaldo_codigo').value);
   if (codigo.length !== 20) { $('respaldo_nota').textContent = PORQUE.largo; return; }
-  $('respaldo_nota').textContent = 'Buscando…';
+  $('respaldo_nota').textContent = tx('Buscando…');
   $('respaldo_ya').disabled = true;
   nubePedir('recuperar', JSON.stringify([codigo]));
 }
@@ -1141,7 +1166,7 @@ $('respaldo_pegar').addEventListener('click', async () => {
   try {
     $('respaldo_codigo').value = await navigator.clipboard.readText();
     respaldoBuscar();
-  } catch (e) { $('respaldo_nota').textContent = 'Mantén el dedo sobre el cuadro blanco y elige Pegar.'; }
+  } catch (e) { $('respaldo_nota').textContent = tx('Mantén el dedo sobre el cuadro blanco y elige Pegar.'); }
 });
 $('respaldo_ya').addEventListener('click', respaldoBuscar);
 $('respaldo_codigo').addEventListener('keydown', (e) => { if (e.key === 'Enter') respaldoBuscar(); });
@@ -1151,15 +1176,15 @@ function respaldoHallado(dato, adelantado) {
   if (!d || typeof d.monedas !== 'number') { $('respaldo_nota').textContent = PORQUE.vacio; return; }
   hallado = dato;
   const n = (x, uno, varios) => `${Math.floor(+x || 0)} ${Math.floor(+x || 0) === 1 ? uno : varios}`;
-  respaldoVer('hallado', adelantado ? 'Jugaste más en otro lado' : '¡Lo encontramos!');
-  $('respaldo_que').textContent = `${d.nombre || 'Sin nombre'}: ${n(d.copas, 'copa', 'copas')}, ${n(d.monedas, 'moneda', 'monedas')} y ${n(d.jugadas, 'partida', 'partidas')}. Copia de ${preguntar(window.enPalabras, dato.t || 0)}.`;
-  $('respaldo_ojo').textContent = adelantado ? 'Es tu mismo perfil, en otro ícono o teléfono. Elige con cuál sigues: el otro se pierde.' : sinJugar ? '' : 'Va a reemplazar lo que tienes en este teléfono.';
+  respaldoVer('hallado', adelantado ? tx('Jugaste más en otro lado') : tx('¡Lo encontramos!'));
+  $('respaldo_que').textContent = tx('{1}: {2}, {3} y {4}. Copia de {5}.', d.nombre || tx('Sin nombre'), n(d.copas, tx('copa'), tx('copas')), n(d.monedas, tx('moneda'), tx('monedas')), n(d.jugadas, tx('partida'), tx('partidas')), preguntar(window.enPalabras, dato.t || 0));
+  $('respaldo_ojo').textContent = adelantado ? tx('Es tu mismo perfil, en otro ícono o teléfono. Elige con cuál sigues: el otro se pierde.') : sinJugar ? '' : tx('Va a reemplazar lo que tienes en este teléfono.');
   $('respaldo_ojo').hidden = !$('respaldo_ojo').textContent;
   $('respaldo_seguir').hidden = !adelantado;
   $('respaldo_volver').hidden = adelantado;
 }
 $('respaldo_traer').addEventListener('click', async () => {
-  $('respaldo_nota').textContent = 'Trayendo…';
+  $('respaldo_nota').textContent = tx('Trayendo…');
   await nubePedir('salir', '[]'); // que lo de este teléfono ya no se copie encima
   window.nubeLlega('recuperado', JSON.stringify(hallado));
 });
@@ -1172,26 +1197,26 @@ function respaldoAdelantado(dato) {
 // Desde la lista de amigos: sin cuadros, lo que pasa lo cuenta el juego. "codigo" vacío crea una sala.
 async function salaCallada(nombre, codigo, modo) {
   const perfil = preguntar(window.salaPerfil, nombre, modo), decir = (t, d) => window.salaLlega(t, JSON.stringify(d === undefined ? null : d));
-  if (!perfil) return decir('problema', 'Primero ponte un nombre.');
+  if (!perfil) return decir('problema', tx('Primero ponte un nombre.'));
   miNombre = nombre;
   sinDormir();
   try {
     const letras = await Sala.abrir(codigo || null, { ...JSON.parse(perfil), v: VERSION }, (tipo, dato) => {
-      if (tipo === 'llena') { Sala.cerrar(true); return decir('problema', 'Esa invitación ya se usó.'); }
+      if (tipo === 'llena') { Sala.cerrar(true); return decir('problema', tx('Esa invitación ya se usó.')); }
       if (tipo === 'version') {
         Sala.cerrar(true);
         return void versionNueva().then((v) => {
-          decir('problema', v ? 'Hay una versión nueva del juego. Poniéndolo al día…' : 'Tu amigo tiene una versión anterior del juego. Que lo cierre por completo y lo abra otra vez.');
+          decir('problema', v ? tx('Hay una versión nueva del juego. Poniéndolo al día…') : tx('Tu amigo tiene una versión anterior del juego. Que lo cierre por completo y lo abra otra vez.'));
           if (v) setTimeout(() => ponerAlDia(v, ''), 1500);
         });
       }
       decir(tipo, dato);
     });
     decir('sala', letras);
-    if (codigo) setTimeout(() => { const e = Sala.estado(); if (e && !e.otro && e.codigo === letras) { Sala.cerrar(true); decir('problema', 'No se pudo conectar. Puede que ya no esté esperando.'); } }, 20000);
+    if (codigo) setTimeout(() => { const e = Sala.estado(); if (e && !e.otro && e.codigo === letras) { Sala.cerrar(true); decir('problema', tx('No se pudo conectar. Puede que ya no esté esperando.')); } }, 20000);
   } catch (e) {
     console.error(e);
-    decir('problema', 'No se pudo abrir la sala. Prueba otra vez.');
+    decir('problema', tx('No se pudo abrir la sala. Prueba otra vez.'));
   }
 }
 function salaPorMensaje(nombre, modo) {
@@ -1205,13 +1230,13 @@ $('sala_codigo').addEventListener('keydown', (e) => { if (e.key === 'Enter') sal
 $('sala_nombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 function invitar() {
   const c = $('sala_letras').textContent;
-  return 'Te espero para pelear en vivo' + (porCopas ? ', en un duelo por puntos,' : '') + ' en Spell Battles. Código: ' + c + '\nAbre el juego, entra a Amigos, toca Jugar en vivo y escribe el código. Si no lo tienes, entra por aquí:\n'
+  return tx('Te espero para pelear en vivo') + (porCopas ? tx(', en un duelo por puntos,') : '') + ' ' + tx('en Spell Battles. Código:') + ' ' + c + '\n' + tx('Abre el juego, entra a Amigos, toca Jugar en vivo y escribe el código. Si no lo tienes, entra por aquí:') + '\n'
     + location.origin + location.pathname + '#sala=' + c;
 }
 $('sala_mandar').addEventListener('click', () => { navigator.share({ text: invitar() }).catch(() => {}); });
 $('sala_copiar').addEventListener('click', async () => {
-  $('sala_copiar').textContent = await copiar(invitar()) ? 'Copiada. Pégala en el chat' : 'No se pudo copiar';
-  setTimeout(() => { $('sala_copiar').textContent = 'Copiar la invitación'; }, 2500);
+  $('sala_copiar').textContent = await copiar(invitar()) ? tx('Copiada. Pégala en el chat') : tx('No se pudo copiar');
+  setTimeout(() => { $('sala_copiar').textContent = tx('Copiar la invitación'); }, 2500);
 });
 // Mientras hay una sala abierta, la pantalla no se apaga sola: al bloquearse el teléfono se corta la conexión.
 let pantalla = null, relojPantalla = 0;
@@ -1424,7 +1449,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda únicamente lo que llegó sano: la huella se vuelve a calcular al recibirlo.
-const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "6dec8a2b25fca8b7", "figuras.bin": "769d0eebe5731e94", "islas.bin": "8934878560e9413e", "arenas.bin": "ebb29a53b001bbb9", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "4b219a981fd18c93", "musica_isla.bin": "80853c44f89e3a18", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "74f7513b4929a2c3", "figuras.bin": "769d0eebe5731e94", "islas.bin": "8934878560e9413e", "arenas.bin": "ebb29a53b001bbb9", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "4b219a981fd18c93", "musica_isla.bin": "80853c44f89e3a18", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 async function sano(que, datos) {
   try {
@@ -1597,12 +1622,12 @@ document.addEventListener('visibilitychange', () => {
 <script src="index.js?v=5ea5efb49803d36d"></script>
 <script>
 (async function () {
-  if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
-  if (typeof DecompressionStream === 'undefined') return fallo('Este celular necesita iOS 16.4 o más nuevo para el juego.');
+  if (typeof Engine === 'undefined') return fallo(tx('No se pudo bajar el juego completo. Revisa tu conexión.'));
+  if (typeof DecompressionStream === 'undefined') return fallo(tx('Este celular necesita iOS 16.4 o más nuevo para el juego.'));
   const falta = Engine.getMissingFeatures({ threads: false });
   if (falta.length) {
     console.error(falta.join('\n'));
-    return fallo('Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.');
+    return fallo(tx('Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.'));
   }
   // El motor pide "index.wasm"; se le entrega comprimido, que pesa un tercio, y de paso se mide cuánto falta.
   window.fetch = async (que, opciones) => {
@@ -1642,7 +1667,7 @@ document.addEventListener('visibilitychange', () => {
     setTimeout(cargaLista, 40000); // la quita el juego cuando está listo; esto es por si no avisara
   } catch (e) {
     console.error(e);
-    fallo('No se pudo cargar el juego. Revisa tu conexión y prueba otra vez.');
+    fallo(tx('No se pudo cargar el juego. Revisa tu conexión y prueba otra vez.'));
   }
 })();
 </script>
