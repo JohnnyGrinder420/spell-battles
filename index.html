@@ -49,6 +49,8 @@
   .hoja .codigo { margin: 0; font-size: 56px; font-weight: 800; letter-spacing: .16em; text-indent: .16em; text-align: center; line-height: 1.1; background: #fff; border: 2px solid #17353a; border-radius: 18px; padding: 10px 0; }
   .hoja .seis { font-size: 42px; }
   .hoja .veinte { font-size: 22px; letter-spacing: .06em; text-indent: 0; }
+  .hoja .traba { margin: 0; font-size: 15px; line-height: 1.35; opacity: .85; }
+  #afuera { z-index: 3; }
   .hoja .parte { border-top: 2px solid #17353a22; padding-top: 14px; margin: 0; }
   .hoja #amigo_codigo { text-transform: uppercase; text-align: center; font-size: 28px; font-weight: 800; letter-spacing: .2em; }
   .hoja #respaldo_codigo { font-size: 18px; }
@@ -66,7 +68,7 @@
 <script>
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '3d8f46403d', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '80d806db16', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -164,11 +166,11 @@ if (PEDIDA) {
   <svg class="grieta b" viewBox="117 0 156 625" preserveAspectRatio="none" aria-hidden="true"></svg>
   <svg class="grieta c" viewBox="117 0 156 625" preserveAspectRatio="none" aria-hidden="true"></svg>
   <div class="centro">
-    <div class="figura carbon" data-de="carga/carbon.webp?v=3d8f46403d"></div>
-    <div class="figura rafaga" data-de="carga/rafaga.webp?v=3d8f46403d"></div>
+    <div class="figura carbon" data-de="carga/carbon.webp?v=9feb0f2452b5eefe"></div>
+    <div class="figura rafaga" data-de="carga/rafaga.webp?v=035a925070bbcaa5"></div>
     <div class="onda"></div><div class="onda dos"></div><div class="luz"></div>
-    <div class="figura chispa" data-de="carga/chispa.webp?v=3d8f46403d"></div>
-    <div class="figura geoda" data-de="carga/geoda.webp?v=3d8f46403d"></div>
+    <div class="figura chispa" data-de="carga/chispa.webp?v=36d0415fc3982dc3"></div>
+    <div class="figura geoda" data-de="carga/geoda.webp?v=c99a860f62b9b012"></div>
   </div>
   <div class="suelo"></div>
   <div id="brasas"></div>
@@ -210,6 +212,7 @@ function cargaLista() {
   if (!c || c.classList.contains('fuera')) return;
   avance(1);
   empezo = true;
+  window.atajoAbrio && atajoAbrio(); // abrió bien (atajo.js)
   c.classList.add('fuera');
   document.documentElement.style.background = document.body.style.background = '#0d3034';
   const juego = document.getElementById('juego');
@@ -269,6 +272,13 @@ function fallo(t) {
 })();
 </script>
 
+<div id="afuera" class="hoja" role="dialog" aria-labelledby="afuera_t" hidden><div>
+  <h2 id="afuera_t">Ábrelo en Chrome</h2>
+  <p>Estás viendo el juego dentro de otra app. Ahí no se puede instalar, y lo que ganes se puede perder.</p>
+  <button id="afuera_chrome">Abrir en Chrome</button>
+  <button id="afuera_copiar" class="otro">Copiar el enlace</button>
+  <button id="afuera_aqui" class="suave">Seguir aquí</button>
+</div></div>
 <div id="gira" role="alert" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><g class="celu"><rect x="38" y="18" width="44" height="84" rx="9" fill="#0a1f22" stroke="#ffd23f" stroke-width="6"/><path d="M53 92h14" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/></g></svg>
 <b>Endereza el celular</b><span>Spell Battles se juega con el teléfono derecho.</span></div>
 <div id="inicio" class="hoja" role="dialog" aria-labelledby="inicio_t" hidden><div>
@@ -280,6 +290,14 @@ function fallo(t) {
     <li><span>Abre el juego desde su ícono.</span></li>
   </ol>
   <button id="aqui">Jugar aquí por ahora</button>
+</div></div>
+<div id="android" class="hoja" role="dialog" aria-labelledby="android_t" hidden><div>
+  <h2 id="android_t">Instala Spell Battles</h2>
+  <p>Queda con su ícono y se abre a pantalla completa, como cualquier app. Lo que ganes aquí también estará ahí.</p>
+  <button id="android_instalar" hidden>Instalar</button>
+  <ol id="android_pasos"></ol>
+  <p class="traba">¿Se queda en “Instalando…”? Quien lo instala es tu teléfono: carga la batería, reinícialo si tiene una actualización esperando y prueba otra vez. Mientras tanto puedes jugar aquí.</p>
+  <button id="android_aqui" class="otro">Jugar aquí por ahora</button>
 </div></div>
 <div id="llego" class="hoja" role="dialog" aria-labelledby="llego_t" hidden><div>
   <h2 id="llego_t">Te mandaron un reto</h2>
@@ -715,6 +733,7 @@ $('juego').focus = () => HTMLElement.prototype.focus.call($('juego'), { preventS
 const esApple = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 // Si se abrió con el enlace de un reto, viene al final de la dirección. No viaja a ningún servidor.
 let enlace = /reto=/.test(location.hash) ? location.hash : '';
+const direccionEntera = location.href; // antes de que se gaste el código que traía
 let invitacion = codigoDelEnlace(); // o el código de una sala para jugar en vivo
 let deAmigo = amigoDelEnlace(); // o el código de alguien que quiere ser tu amigo
 let visto = false;
@@ -725,10 +744,43 @@ if (esApple && !navigator.standalone) {
   else if (deAmigo) { $('invitan_amigo_codigo').textContent = deAmigo; $('invitan_amigo').hidden = false; }
   else if (!visto) $('inicio').hidden = false;
 }
-$('aqui').addEventListener('click', () => {
-  $('inicio').hidden = true;
+function yaVisto(cual) {
+  $(cual).hidden = true;
   try { localStorage.setItem('spell_battles_inicio', '1'); } catch (e) {}
+}
+$('aqui').addEventListener('click', () => yaVisto('inicio'));
+
+// --- Instalar en Android. Si el navegador avisa que puede (beforeinstallprompt), basta un botón; si no, van los pasos. ---
+const esAndroid = /Android/.test(navigator.userAgent), instalado = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+const dentroDeOtra = esAndroid && /; wv\)|FBAN|FBAV|Instagram|MicroMessenger|Line\/|Snapchat|TikTok|musical_ly/.test(navigator.userAgent);
+let instalar = null;
+function pasosDeAndroid() {
+  $('android_instalar').hidden = !instalar;
+  $('android_pasos').hidden = !!instalar;
+  const pasos = /SamsungBrowser/.test(navigator.userAgent)
+    ? ['Toca el menú <b>☰</b>, abajo a la derecha.', 'Elige <b>Agregar a</b> y después <b>Pantalla de inicio</b>.', 'Confirma con <b>Agregar</b> o <b>Instalar</b>, y ábrelo desde su ícono.']
+    : ['Toca el menú <b>⋮</b>, arriba a la derecha.', 'Elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.', 'Confirma con <b>Instalar</b>, y ábrelo desde su ícono.'];
+  $('android_pasos').innerHTML = pasos.map((t) => `<li><span>${t}</span></li>`).join('');
+}
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instalar = e; pasosDeAndroid(); });
+addEventListener('appinstalled', () => { instalar = null; yaVisto('android'); });
+// El juego (vista/puente.gd) pregunta si corresponde ofrecerlo en los ajustes, y lo abre desde ahí.
+function sePuedeInstalar() { return esAndroid && !instalado; }
+function instalarAbrir() { if (dentroDeOtra) $('afuera').hidden = false; else { pasosDeAndroid(); $('android').hidden = false; } }
+$('android_instalar').addEventListener('click', async () => {
+  const e = instalar;
+  instalar = null; // cada aviso del navegador sirve una sola vez
+  if (!e) return pasosDeAndroid();
+  e.prompt();
+  const { outcome } = await e.userChoice;
+  if (outcome === 'accepted') yaVisto('android'); else pasosDeAndroid();
 });
+$('android_aqui').addEventListener('click', () => yaVisto('android'));
+$('afuera_chrome').addEventListener('click', () => { location.href = direccionEntera.replace(/^https?:/, 'intent:') + '#Intent;scheme=https;package=com.android.chrome;end'; });
+$('afuera_copiar').addEventListener('click', async () => { $('afuera_copiar').textContent = await copiar(direccionEntera) ? 'Copiado. Pégalo en Chrome' : 'No se pudo copiar'; });
+$('afuera_aqui').addEventListener('click', () => { $('afuera').hidden = true; });
+if (dentroDeOtra) $('afuera').hidden = false;
+else if (sePuedeInstalar() && !visto && !enlace && !invitacion && !deAmigo) instalarAbrir();
 
 // --- Retos entre amigos. El juego (vista/puente.gd) llama a retoDelEnlace, retoEnviar y retoPegar,
 // y deja puestas retoFirmar y retoLeer, que contestan en retoRespuesta. ---
@@ -956,7 +1008,7 @@ let trayendo = null, miCodigo = '', enCuenta = false, porAgregar = '';
 function traerNube() {
   trayendo = trayendo || new Promise((listo, mal) => {
     const s = document.createElement('script');
-    s.src = 'nube.js?v=' + VERSION;
+    s.src = 'nube.js?v=d1046f12e2150473';
     s.onload = () => listo(window.Nube);
     s.onerror = () => { trayendo = null; s.remove(); mal(new Error('no bajó')); };
     document.head.append(s);
@@ -1191,7 +1243,244 @@ function salaDirecta() { const e = Sala.estado(); return !!(e && e.directo); }
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
-<script src="index.js?v=3d8f46403d"></script>
+<script>
+// Dos cosas que le quitan trabajo al teléfono sin tocar el motor.
+// 1. El motor prepara cuatro o cinco versiones de cada pintura, y el juego usa una. Preparar una le toma al teléfono
+// un buen rato, así que aquí se le dice al motor que todas están listas, y cada una se prepara recién cuando se usa.
+// 2. En una pelea, casi la mitad de las órdenes de dibujo repiten lo que ya estaba puesto. Esas no se mandan.
+// Si la vez anterior el juego se cayó mientras abría, esta vez se abre sin el atajo.
+(function () {
+  const marca = 'spell_battles_abriendo';
+  const anotar = (si) => { try { si ? localStorage.setItem(marca, '1') : localStorage.removeItem(marca); } catch (e) {} };
+  try { window.abrioMal = localStorage.getItem(marca) === '1'; } catch (e) {}
+  anotar(false);
+  let abriendo = false;
+  window.atajoAbriendo = () => { abriendo = true; anotar(true); };
+  window.atajoAbrio = () => { abriendo = false; anotar(false); };
+  document.addEventListener('visibilitychange', () => { if (abriendo) anotar(!document.hidden); }); // irse a otra app no es caerse
+  addEventListener('pagehide', () => anotar(false));
+  if (window.abrioMal || typeof WebGL2RenderingContext === 'undefined') return;
+  const G = WebGL2RenderingContext.prototype, o = {};
+  for (const f of ['compileShader', 'shaderSource', 'attachShader', 'linkProgram', 'useProgram', 'getProgramParameter', 'getShaderParameter', 'getActiveUniform',
+    'getUniformLocation', 'getUniformBlockIndex', 'uniformBlockBinding', 'uniform1i', 'uniform1iv']) o[f] = G[f];
+  const codigo = new WeakMap(), espera = new WeakMap(); // de cada parte, su código; de cada programa, lo que falta hacerle
+  const sinArmar = new WeakSet();
+  let usando = null;
+  let poniendo = null; // el programa que el motor cree estar usando, para contarle dónde va cada textura
+  const NADA = 4294967295;
+
+  // Los datos que declara el código. Pueden ser más de los que al final usa: los que sobran no molestan.
+  function declara(q) {
+    if (q.datos) return q.datos;
+    const vistos = new Map();
+    for (const parte of q.partes) {
+      const c = codigo.get(parte) || '', numero = (t) => {
+        if (/^\d+$/.test(t)) return +t;
+        const v = [...c.matchAll(new RegExp('#define\\s+' + t + '\\s+(\\d+)', 'g'))].map((m) => +m[1]);
+        return v.length ? Math.max(...v) : 32;
+      };
+      for (const m of c.matchAll(/\buniform\s+(?:(?:highp|mediump|lowp)\s+)?\w+\s*(?:\[\s*(\w+)\s*\])?\s+(\w+)\s*(?:\[\s*(\w+)\s*\])?\s*;/g)) {
+        const largo = m[1] || m[3];
+        if (!vistos.has(m[2])) vistos.set(m[2], { name: largo ? m[2] + '[0]' : m[2], size: largo ? numero(largo) : 1, type: 0 });
+      }
+    }
+    q.nombres = vistos;
+    return q.datos = [...vistos.values()];
+  }
+
+  // Ahora sí: se prepara de verdad, y se le cuenta todo lo que el motor ya le había dicho.
+  function armar(gl, p) {
+    const q = espera.get(p);
+    espera.delete(p);
+    for (const s of q.partes) if (sinArmar.has(s)) { sinArmar.delete(s); o.compileShader.call(gl, s); }
+    o.linkProgram.call(gl, p);
+    if (!o.getProgramParameter.call(gl, p, 35714)) {
+      console.error('No se pudo preparar una pintura', gl.getProgramInfoLog(p), ...q.partes.map((s) => gl.getShaderInfoLog(s)));
+      return;
+    }
+    o.useProgram.call(gl, p);
+    for (const [nombre, v] of q.puso) {
+      const l = o.getUniformLocation.call(gl, p, nombre);
+      if (l) typeof v === 'number' ? o.uniform1i.call(gl, l, v) : o.uniform1iv.call(gl, l, v);
+    }
+    for (const [nombre, v] of q.bloques) {
+      const k = o.getUniformBlockIndex.call(gl, p, nombre);
+      if (k !== NADA) o.uniformBlockBinding.call(gl, p, k, v);
+    }
+    for (const id in p.uniformLocsById) { // los sitios que el motor anotó
+      const l = p.uniformLocsById[id];
+      if (l && l.pendiente) p.uniformLocsById[id] = o.getUniformLocation.call(gl, p, l.pendiente);
+    }
+  }
+
+  G.shaderSource = function (s, c) { codigo.set(s, c); return o.shaderSource.call(this, s, c); };
+  G.compileShader = function (s) { sinArmar.add(s); };
+  G.getShaderParameter = function (s, que) { return que === 35713 && sinArmar.has(s) ? true : o.getShaderParameter.call(this, s, que); };
+  const partes = new WeakMap();
+  G.attachShader = function (p, s) { partes.set(p, [...(partes.get(p) || []), s]); return o.attachShader.call(this, p, s); };
+  G.linkProgram = function (p) { espera.set(p, { partes: partes.get(p) || [], puso: new Map(), bloques: new Map(), indices: [], usos: 0 }); };
+  G.getProgramParameter = function (p, que) {
+    const q = espera.get(p);
+    if (!q) return o.getProgramParameter.call(this, p, que);
+    if (que === 35714) return true;
+    if (que === 35718) return declara(q).length;
+    armar(this, p);
+    return o.getProgramParameter.call(this, p, que);
+  };
+  G.getActiveUniform = function (p, k) { const q = espera.get(p); return q ? declara(q)[k] : o.getActiveUniform.call(this, p, k); };
+  G.getUniformLocation = function (p, nombre) {
+    const q = espera.get(p);
+    if (!q) return o.getUniformLocation.call(this, p, nombre);
+    declara(q);
+    return q.nombres.has(nombre.replace(/\[\d+\]$/, '')) ? { pendiente: nombre } : null;
+  };
+  G.getUniformBlockIndex = function (p, nombre) {
+    const q = espera.get(p);
+    return q ? q.indices.push(nombre) - 1 : o.getUniformBlockIndex.call(this, p, nombre);
+  };
+  G.uniformBlockBinding = function (p, k, v) {
+    const q = espera.get(p);
+    if (q) q.bloques.set(q.indices[k], v); else o.uniformBlockBinding.call(this, p, k, v);
+  };
+  // La primera vez que el motor "usa" un programa es solo para contarle sus texturas; la segunda es para dibujar.
+  G.useProgram = function (p) {
+    const q = p && espera.get(p);
+    poniendo = null;
+    if (q && q.usos++ === 0) { poniendo = q; return; }
+    if (q) armar(this, p);
+    else if (p === usando) return;
+    usando = p;
+    o.useProgram.call(this, p);
+  };
+  G.uniform1i = function (l, v) {
+    if (poniendo) { if (l) poniendo.puso.set(l.pendiente, v); } else o.uniform1i.call(this, l, v);
+  };
+  G.uniform1iv = function (l, v, desde, cuantos) {
+    if (!poniendo) return desde === undefined ? o.uniform1iv.call(this, l, v) : o.uniform1iv.call(this, l, v, desde, cuantos);
+    if (l) poniendo.puso.set(l.pendiente, desde === undefined ? Array.from(v) : Array.from(v.subarray(desde, desde + (cuantos || v.length))));
+  };
+
+  // --- Lo repetido ---
+  const f = {};
+  for (const k of ['uniform1ui', 'uniform1f', 'bindVertexArray', 'enableVertexAttribArray', 'disableVertexAttribArray', 'vertexAttribDivisor', 'activeTexture', 'bindTexture', 'deleteTexture',
+    'enable', 'disable', 'blendEquation', 'blendEquationSeparate']) f[k] = G[k];
+  for (const k of ['uniform1ui', 'uniform1f']) {
+    const poner = f[k];
+    G[k] = function (l, v) {
+      if (!l || l.puesto === v) return; // cada sitio recuerda lo último que recibió
+      l.puesto = v;
+      poner.call(this, l, v);
+    };
+  }
+  const suelto = { prendidos: 0, pasos: [] };
+  let vao = suelto; // qué atributos están prendidos se recuerda en cada figura
+  G.bindVertexArray = function (v) {
+    vao = v || suelto;
+    if (vao.pasos === undefined) { vao.prendidos = 0; vao.pasos = []; }
+    f.bindVertexArray.call(this, v);
+  };
+  G.enableVertexAttribArray = function (i) {
+    if (vao.prendidos & (1 << i)) return;
+    vao.prendidos |= 1 << i;
+    f.enableVertexAttribArray.call(this, i);
+  };
+  G.disableVertexAttribArray = function (i) {
+    vao.prendidos &= ~(1 << i);
+    f.disableVertexAttribArray.call(this, i);
+  };
+  G.vertexAttribDivisor = function (i, n) {
+    if ((vao.pasos[i] || 0) === n) return;
+    vao.pasos[i] = n;
+    f.vertexAttribDivisor.call(this, i, n);
+  };
+  let unidad = 33984;
+  const texturas = new Map();
+  G.activeTexture = function (u) { if (u !== unidad) { unidad = u; f.activeTexture.call(this, u); } };
+  G.bindTexture = function (que, t) {
+    const k = unidad * 65536 + que;
+    if (t && texturas.get(k) === t) return;
+    texturas.set(k, t);
+    f.bindTexture.call(this, que, t);
+  };
+  G.deleteTexture = function (t) {
+    for (const [k, v] of texturas) if (v === t) texturas.delete(k);
+    f.deleteTexture.call(this, t);
+  };
+  const estados = new Map();
+  G.enable = function (c) { if (estados.get(c) !== true) { estados.set(c, true); f.enable.call(this, c); } };
+  G.disable = function (c) { if (estados.get(c) !== false) { estados.set(c, false); f.disable.call(this, c); } };
+  let mezcla = 0;
+  G.blendEquation = function (m) { if (m !== mezcla) { mezcla = m; f.blendEquation.call(this, m); } };
+  G.blendEquationSeparate = function (a, b) { mezcla = 0; f.blendEquationSeparate.call(this, a, b); };
+
+  // El motor pregunta si la pantalla ya terminó con lo de hace unos cuadros, para volver a usar ese espacio. En Safari
+  // cada pregunta espera la respuesta de otro proceso; con tres cuadros de por medio, la respuesta es siempre que sí.
+  G.fenceSync = function () { return { desde: window.cuadrosDibujados | 0 }; };
+  G.getSyncParameter = function (s, que) { return que === 37140 ? ((window.cuadrosDibujados | 0) - s.desde >= 3 ? 37145 : 37144) : 0; };
+  G.clientWaitSync = function () { return 37146; };
+  G.deleteSync = G.waitSync = function () {};
+  G.isSync = (s) => !!s;
+})();
+
+// Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
+// ya está guardado en el teléfono. Se guarda únicamente lo que llegó sano: la huella se vuelve a calcular al recibirlo.
+const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "dc5756427607f5d4", "figuras.bin": "769d0eebe5731e94", "islas.bin": "4c3277fce5644256", "arenas.bin": "c5ba789929bb405a"}, CAJA = 'spell-battles';
+const pedir = window.fetch.bind(window);
+async function sano(que, datos) {
+  try {
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', datos));
+    return Array.from(h.subarray(0, 8), (b) => b.toString(16).padStart(2, '0')).join('') === HUELLAS[que];
+  } catch (e) { return false; }
+}
+// Si la vez anterior se cayó al abrir, puede que lo guardado esté mal: se baja todo otra vez.
+const limpia = window.abrioMal && window.caches ? caches.delete(CAJA).catch(() => {}) : Promise.resolve();
+async function bajar(que, soloGuardado) {
+  const cual = que + '?v=' + HUELLAS[que];
+  let caja = null;
+  try {
+    await limpia;
+    caja = await caches.open(CAJA);
+    const guardado = await caja.match(cual);
+    if (guardado) return guardado;
+  } catch (e) { caja = null; } // en una ventana privada no deja guardar; se juega igual
+  if (soloGuardado) return null;
+  const guardar = async (r) => {
+    try {
+      const datos = await r.arrayBuffer();
+      if (await sano(que, datos)) await caja.put(cual, new Response(datos));
+      for (const k of await caja.keys()) { // lo de versiones anteriores ya no sirve
+        const [nombre, v] = k.url.split('/').pop().split('?v=');
+        if (nombre === que && v !== HUELLAS[que]) await caja.delete(k);
+      }
+    } catch (e) {}
+  };
+  const r = await pedir(cual);
+  if (!r.ok) throw new Error(que + ': ' + r.status);
+  if (caja) guardar(r.clone());
+  return r;
+}
+// Los personajes, las islas y las arenas ya modelados (vista/horno.gd). Los que estén guardados entran con el juego;
+// los que falten se bajan de a uno cuando ya se está jugando, y mientras tanto el juego los modela solo.
+const HORNO = ['figuras', 'islas', 'arenas'], faltan = [];
+const hornoGuardado = Promise.all(HORNO.map(async (que) => {
+  const r = await bajar(que + '.bin', true);
+  if (r) return [que, await r.arrayBuffer()];
+  faltan.push(que);
+})).then((x) => x.filter(Boolean)).catch(() => []);
+async function traerLoQueFalta(poner) {
+  const ahorra = navigator.connection && navigator.connection.saveData;
+  for (const que of HORNO.filter((q) => faltan.includes(q) && !(ahorra && q === 'arenas'))) {
+    try {
+      const datos = await (await bajar(que + '.bin')).arrayBuffer();
+      if (await sano(que + '.bin', datos)) poner(que, datos);
+    } catch (e) { return; } // se prueba la próxima vez
+  }
+}
+const BAJANDO = { 'motor.bin': bajar('motor.bin'), 'juego.bin': bajar('juego.bin').then((r) => r.arrayBuffer()) };
+for (const p of Object.values(BAJANDO)) p.catch(() => {}); // quien los usa se entera si algo falló
+
+</script>
+<script src="index.js?v=5ea5efb49803d36d"></script>
 <script>
 (async function () {
   if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
@@ -1201,13 +1490,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
     console.error(falta.join('\n'));
     return fallo('Este navegador no puede mostrar el juego en 3D. Prueba con Chrome o Safari al día.');
   }
-  const bajar = async (que) => {
-    const r = await pedir(que + '?v=' + VERSION);
-    if (!r.ok) throw new Error(que + ': ' + r.status);
-    return r;
-  };
   // El motor pide "index.wasm"; se le entrega comprimido, que pesa un tercio, y de paso se mide cuánto falta.
-  const pedir = window.fetch.bind(window);
   window.fetch = async (que, opciones) => {
     if (!String(que.url || que).endsWith('index.wasm')) return pedir(que, opciones);
     let van = 0;
@@ -1216,12 +1499,10 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
       avance(0.7 * van / 9519862);
       sale.enqueue(pedazo);
     } });
-    const motor = (await bajar('motor.bin')).body.pipeThrough(cuenta).pipeThrough(new DecompressionStream('gzip'));
+    const motor = (await BAJANDO['motor.bin']).body.pipeThrough(cuenta).pipeThrough(new DecompressionStream('gzip'));
     return new Response(motor, { headers: { 'content-type': 'application/wasm' } });
   };
   try {
-    const datos = bajar('juego.bin').then((r) => r.arrayBuffer());
-    datos.catch(() => {});
     const motor = new Engine({
       executable: 'index',
       canvas: $('juego'),
@@ -1232,7 +1513,14 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
     });
     await motor.init('index');
     avance(0.73);
-    await motor.preloadFile(await datos, 'juego.pck');
+    await motor.preloadFile(await BAJANDO['juego.bin'], 'juego.pck');
+    for (const [que, datos] of await hornoGuardado) motor.copyToFS('/horno/' + que, datos);
+    const espera = setInterval(() => { // lo que falte del horno, con el juego ya en pantalla y en un rato tranquilo
+      if (!empezo || !window.enInicio) return;
+      clearInterval(espera);
+      setTimeout(() => traerLoQueFalta((que, datos) => motor.copyToFS('/horno/' + que, datos)), 2500);
+    }, 1000);
+    window.atajoAbriendo && atajoAbriendo();
     await motor.start({ args: ['--main-pack', 'juego.pck'] });
     setTimeout(cargaLista, 40000); // la quita el juego cuando está listo; esto es por si no avisara
   } catch (e) {

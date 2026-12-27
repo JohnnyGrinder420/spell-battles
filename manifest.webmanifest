@@ -1,23 +1,36 @@
 {
+  "id": "/spell-battles/",
   "name": "Spell Battles",
   "short_name": "Spell Battles",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
+  "description": "Junta tu equipo, enciende hechizos y gana la batalla.",
+  "categories": [
+    "games"
+  ],
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0b0820",
   "theme_color": "#0b0820",
   "icons": [
     {
-      "src": "icono_192.png?v=0347594b",
+      "src": "icono_192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "icono_512.png?v=0347594b",
+      "src": "icono_512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icono_redondo_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
