@@ -66,7 +66,7 @@
 <script>
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '64025863bc', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '3d8f46403d', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -164,11 +164,11 @@ if (PEDIDA) {
   <svg class="grieta b" viewBox="117 0 156 625" preserveAspectRatio="none" aria-hidden="true"></svg>
   <svg class="grieta c" viewBox="117 0 156 625" preserveAspectRatio="none" aria-hidden="true"></svg>
   <div class="centro">
-    <div class="figura carbon" data-de="carga/carbon.webp?v=64025863bc"></div>
-    <div class="figura rafaga" data-de="carga/rafaga.webp?v=64025863bc"></div>
+    <div class="figura carbon" data-de="carga/carbon.webp?v=3d8f46403d"></div>
+    <div class="figura rafaga" data-de="carga/rafaga.webp?v=3d8f46403d"></div>
     <div class="onda"></div><div class="onda dos"></div><div class="luz"></div>
-    <div class="figura chispa" data-de="carga/chispa.webp?v=64025863bc"></div>
-    <div class="figura geoda" data-de="carga/geoda.webp?v=64025863bc"></div>
+    <div class="figura chispa" data-de="carga/chispa.webp?v=3d8f46403d"></div>
+    <div class="figura geoda" data-de="carga/geoda.webp?v=3d8f46403d"></div>
   </div>
   <div class="suelo"></div>
   <div id="brasas"></div>
@@ -1191,7 +1191,7 @@ function salaDirecta() { const e = Sala.estado(); return !!(e && e.directo); }
 
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
-<script src="index.js?v=64025863bc"></script>
+<script src="index.js?v=3d8f46403d"></script>
 <script>
 (async function () {
   if (typeof Engine === 'undefined') return fallo('No se pudo bajar el juego completo. Revisa tu conexión.');
