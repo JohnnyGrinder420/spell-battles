@@ -1,8 +1,14 @@
 Spell Battles usa el motor Godot Engine y la letra Fredoka.
 
-La música de la pelea contra El Rey Supremo es un arreglo propio de la Canzonetta del Concierto para violín op. 35 de
-Piotr Ilich Chaikovski (1878, dominio público), con notas de la partitura de Mutopia tipografiada por Will Oram
-(dominio público). El resto de la música y los sonidos son originales.
+La música de la isla y la de la pelea contra El Rey Supremo son arreglos propios de la Canzonetta del Concierto para
+violín op. 35 de Piotr Ilich Chaikovski (1878, dominio público), con notas de la partitura de Mutopia tipografiada por
+Will Oram (dominio público).
+
+La música de las batallas es El aprendiz de brujo, de Paul Dukas (1897, dominio público). Arreglo basado en la
+transcripción de Michel Rondeau (IMSLP), licencia CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), con cambios.
+
+Los instrumentos son de VSCO 2 Community Edition, de Versilian Studios (CC0). El resto de la música y los sonidos son
+originales.
 
 === Godot Engine (https://godotengine.org/license) ===
 
