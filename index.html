@@ -68,7 +68,7 @@
 <script>
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = 'f6f462d760', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '77e5431d10', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -1008,7 +1008,7 @@ let trayendo = null, miCodigo = '', enCuenta = false, porAgregar = '';
 function traerNube() {
   trayendo = trayendo || new Promise((listo, mal) => {
     const s = document.createElement('script');
-    s.src = 'nube.js?v=d1046f12e2150473';
+    s.src = 'nube.js?v=3fa1db3a30c73d38';
     s.onload = () => listo(window.Nube);
     s.onerror = () => { trayendo = null; s.remove(); mal(new Error('no bajó')); };
     document.head.append(s);
@@ -1424,7 +1424,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda únicamente lo que llegó sano: la huella se vuelve a calcular al recibirlo.
-const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "cef60b126a3aa66f", "figuras.bin": "769d0eebe5731e94", "islas.bin": "4c3277fce5644256", "arenas.bin": "c5ba789929bb405a", "musica_castillo_del_jefe.bin": "58ac9d4a45718035", "musica_pelea_rey_supremo.bin": "ef723b4b58f3d647"}, CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "814da4db03e8ca0a", "figuras.bin": "769d0eebe5731e94", "islas.bin": "dd0ed066e20478c9", "arenas.bin": "c5ba789929bb405a", "musica_castillo_del_jefe.bin": "58ac9d4a45718035", "musica_pelea_rey_supremo.bin": "ef723b4b58f3d647"}, CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 async function sano(que, datos) {
   try {
