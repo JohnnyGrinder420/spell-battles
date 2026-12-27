@@ -137,7 +137,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '459b0d6ae5', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '2ba0bb697d', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -1954,7 +1954,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda únicamente lo que llegó sano: la huella se vuelve a calcular al recibirlo.
-const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "9a4b1c3ca457335d", "figuras.bin": "6d6f53a3c4530234", "islas.bin": "115bd19913d0931f", "arenas.bin": "caa5449d114b171f", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "4b219a981fd18c93", "musica_isla.bin": "80853c44f89e3a18", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "97452df582257d67", "figuras.bin": "6d6f53a3c4530234", "islas.bin": "115bd19913d0931f", "arenas.bin": "caa5449d114b171f", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "4b219a981fd18c93", "musica_isla.bin": "80853c44f89e3a18", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 async function sano(que, datos) {
   try {
