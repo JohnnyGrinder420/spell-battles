@@ -68,7 +68,7 @@
 <script>
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '80d806db16', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = 'adc77e6010', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -1424,7 +1424,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda únicamente lo que llegó sano: la huella se vuelve a calcular al recibirlo.
-const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "dc5756427607f5d4", "figuras.bin": "769d0eebe5731e94", "islas.bin": "4c3277fce5644256", "arenas.bin": "c5ba789929bb405a"}, CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "11720c652ebb0566", "figuras.bin": "769d0eebe5731e94", "islas.bin": "4c3277fce5644256", "arenas.bin": "c5ba789929bb405a"}, CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 async function sano(que, datos) {
   try {
