@@ -182,7 +182,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = 'cf2ca4cfd5', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = 'b8242f3377', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -1163,21 +1163,34 @@ const conDedos = matchMedia('(pointer: coarse)').matches;
 const deDedos = () => conDedos && corto() < 500; // un teléfono: ni una tableta ni un computador
 let medida = null, otra = null, desdeCuando = 0; // [ancho, alto] con el teléfono derecho, y la que quizá la reemplace
 const borde = { sup: 0, inf: 0 };
+// El iPhone puede tener la página achicada o agrandada (Ajustes, Apps, Safari, Zoom de página, o "aA" en Safari), y vale también
+// abriendo desde el ícono. Con 85 %, la página mide más que la pantalla, y eso no es estar de lado. Los bordes que informa
+// el teléfono no cuentan esa ampliación. Solo se aceptan las que existen: al girarlo, la página tarda en volver a su ancho.
+const ZOOMS = [0.5, 0.75, 0.8, 0.85, 0.9, 1, 1.1, 1.15, 1.25, 1.5, 1.75, 2, 2.5, 3];
+let zoom = 1;
+const zoomPagina = () => zoom;
+function medirZoom() {
+  if (!deDedos() || !(screen.orientation && screen.orientation.type || (Math.abs(window.orientation || 0) === 90 ? 'landscape' : 'portrait')).startsWith('portrait')) return;
+  const va = corto() / innerWidth, cual = ZOOMS.find((q) => Math.abs(va / q - 1) < 0.012);
+  if (cual) zoom = cual;
+}
 function medir() {
+  medirZoom();
   // De lado es cuando la página es más ancha que el lado corto del teléfono. Al enderezarlo puede tardar en volver,
   // así que el aviso se quita apenas el teléfono dice que ya está derecho. Abrir el teclado no cambia el ancho.
-  const lado = deDedos() && innerWidth > corto() + 2;
+  const lado = deDedos() && innerWidth * zoom > corto() * 1.02;
   const pedir = lado && !(screen.orientation && screen.orientation.type || '').startsWith('portrait');
   if ($('gira').hidden === pedir) $('gira').hidden = !pedir;
   if (lado) return medida || [corto(), largo() - 81];
-  const sup = $('hueco').offsetTop, inf = $('pie').offsetHeight;
+  const sup = Math.round($('hueco').offsetTop / zoom), inf = Math.round($('pie').offsetHeight / zoom);
   if (!iPhoneInstalado) return asentar([innerWidth, $('hueco').offsetHeight || innerHeight]);
   // Abierto desde el ícono, el juego ocupa la pantalla entera, pero el iPhone va y viene con lo que informa: a veces
   // le resta a la página la franja de la hora, a veces no. Hacerle caso hacía saltar el juego sin parar. Lo que no
   // cambia es la pantalla, y los bordes empiezan en cero y llegan a su medida: se guarda la mayor que se haya visto.
   if (sup > borde.sup) document.documentElement.style.setProperty('--arriba', (borde.sup = sup) + 'px');
   if (inf > borde.inf) borde.inf = inf;
-  return asentar([corto(), largo() - borde.sup - borde.inf]);
+  if (borde.zoom !== zoom) { borde.zoom = zoom; borde.sup = sup; borde.inf = inf; document.documentElement.style.setProperty('--arriba', sup + 'px'); }
+  return asentar([Math.round(corto() / zoom), Math.round(largo() / zoom) - borde.sup - borde.inf]);
 }
 // Una medida nueva vale cuando se queda quieta un momento: así nada que vaya y venga hace saltar el juego.
 function asentar(nueva) {
@@ -1190,7 +1203,7 @@ function asentar(nueva) {
 }
 const anchoLibre = () => medir()[0], altoLibre = () => medir()[1];
 // Para mirar en un teléfono ajeno qué está informando.
-const medidas = () => [`pantalla ${screen.width}x${screen.height}`, `página ${innerWidth}x${innerHeight}, ${document.documentElement.clientHeight}`,
+const medidas = () => [`pantalla ${screen.width}x${screen.height}${zoom === 1 ? '' : ' al ' + Math.round(100 * zoom) + ' %'}`, `página ${innerWidth}x${innerHeight}, ${document.documentElement.clientHeight}`,
   `hueco ${$('hueco').offsetTop}+${$('hueco').offsetHeight}+${$('pie').offsetHeight}`, `juego ${$('juego').style.width} ${$('juego').style.height}`, iPhoneInstalado ? 'ícono' : 'navegador', VERSION].join(' · ');
 
 // El juego pide el foco con cada toque: que eso nunca corra la página.
@@ -2612,7 +2625,7 @@ function mordisco(en) {
 </script>
 <script>
 (async function () {
-  await traerEncendido('index.js?v=efcda253f7e707d1');
+  await traerEncendido('index.js?v=591f3913fc91841e');
   if (typeof DecompressionStream === 'undefined') return fallo(tx('Este celular necesita iOS 16.4 o más nuevo para el juego.'));
   const falta = Engine.getMissingFeatures({ threads: false });
   if (falta.length) {
