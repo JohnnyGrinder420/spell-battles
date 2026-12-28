@@ -182,7 +182,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '3e52c4b3d3', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = 'cf2ca4cfd5', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -430,7 +430,7 @@ function cargaLista() {
   empezo = true;
   document.getElementById('aviso').hidden = true;
   document.getElementById('baja').style.opacity = 0;
-  window.atajoAbrio && atajoAbrio(); // abrió bien (atajo.js)
+  CAIDA.en('el inicio'); // abrió bien (caida.js)
   if (!cargaSigue()) cargaSale();
 }
 function cargaSale() {
@@ -2020,21 +2020,57 @@ function salaDirecta() { const e = Sala.estado(); return !!(e && e.directo); }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
 <script>
+// Cuando al teléfono le falta memoria, cierra el juego sin avisar: se va a negro y vuelve a la portada. Acá se nota.
+// Mientras el juego está a la vista deja una seña cada pocos segundos; si se despide como corresponde (pasar a otra app,
+// cerrar, recargar) la borra. Si al abrir la seña sigue ahí, es que lo cerraron: queda anotado y se abre más liviano.
+window.CAIDA = (() => {
+  const SENA = 'spell_battles_vivo', LISTA = 'spell_battles_caidas', TRES_DIAS = 3 * 86400e3;
+  const leer = (k, si) => { try { return JSON.parse(localStorage.getItem(k)) || si; } catch (e) { return si; } };
+  const poner = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const antes = leer(SENA, null), nacio = Date.now();
+  let lista = leer(LISTA, []);
+  if (!Array.isArray(lista)) lista = [];
+  if (antes && antes.u) lista = [{ u: antes.u, s: Math.round((antes.u - antes.t) / 1000), d: antes.d, m: antes.m, l: antes.l, v: antes.v }, ...lista].slice(0, 5);
+  lista = lista.filter((x) => x && nacio - x.u < TRES_DIAS);
+  poner(LISTA, lista);
+  poner(SENA, null);
+  const q = {
+    lista, donde: 'la carga',
+    cayo: !!(antes && antes.u), // la vez anterior terminó así
+    liviano: lista.length > 0, // dibuja con menos puntos y no adelanta nada
+    // Dos veces seguidas mientras abría: entonces puede ser el atajo del dibujo o algo mal guardado (atajo.js, bajada.js).
+    abriendo: lista.length > 1 && !!antes && lista.slice(0, 2).every((x) => x.d === 'la carga'),
+    // Para la captura que manda quien ayuda: cuándo, a los cuántos segundos, dónde y con cuánta memoria.
+    texto: () => lista.map((x) => { const f = new Date(x.u), dos = (n) => String(n).padStart(2, '0'); return `${dos(f.getDate())}/${dos(f.getMonth() + 1)} ${dos(f.getHours())}:${dos(f.getMinutes())}, ${x.s < 90 ? x.s + ' s' : Math.round(x.s / 60) + ' min'}, ${x.d}, ${x.m || '?'} MB${x.l ? ', liviano' : ''}, ${x.v}`; }).join('\n'),
+  };
+  const late = () => { if (!document.hidden) poner(SENA, { t: nacio, u: Date.now(), d: q.donde, m: Math.round((window.motorPesa || 0) / 1048576), l: q.liviano ? 1 : 0, v: VERSION }); };
+  const chau = () => { if (!q.perdio) poner(SENA, null); };
+  document.addEventListener('visibilitychange', () => document.hidden ? chau() : late());
+  addEventListener('pagehide', chau);
+  addEventListener('pageshow', late);
+  setInterval(late, 4000);
+  late();
+  // El teléfono le quitó el dibujo al juego: no hay cómo seguir, así que se vuelve a abrir solo, y queda anotado.
+  q.sinDibujo = () => {
+    if (q.perdio) return;
+    q.donde += ', sin dibujo';
+    if (!document.hidden) late();
+    q.perdio = true;
+    const otra = () => { if (!document.hidden) location.reload(); };
+    document.addEventListener('visibilitychange', otra);
+    otra();
+  };
+  q.en = (donde) => { if (q.donde !== donde) { q.donde = donde; late(); } };
+  return q;
+})();
+
 // Dos cosas que le quitan trabajo al teléfono sin tocar el motor.
 // 1. El motor prepara cuatro o cinco versiones de cada pintura, y el juego usa una. Preparar una le toma al teléfono
 // un buen rato, así que aquí se le dice al motor que todas están listas, y cada una se prepara recién cuando se usa.
 // 2. En una pelea, casi la mitad de las órdenes de dibujo repiten lo que ya estaba puesto. Esas no se mandan.
-// Si la vez anterior el juego se cayó mientras abría, esta vez se abre sin el atajo.
+// Si se cayó dos veces seguidas mientras abría, se abre sin el atajo, por si fuera eso (caida.js).
 (function () {
-  const marca = 'spell_battles_abriendo';
-  const anotar = (si) => { try { si ? localStorage.setItem(marca, '1') : localStorage.removeItem(marca); } catch (e) {} };
-  try { window.abrioMal = localStorage.getItem(marca) === '1'; } catch (e) {}
-  anotar(false);
-  let abriendo = false;
-  window.atajoAbriendo = () => { abriendo = true; anotar(true); };
-  window.atajoAbrio = () => { abriendo = false; anotar(false); };
-  document.addEventListener('visibilitychange', () => { if (abriendo) anotar(!document.hidden); }); // irse a otra app no es caerse
-  addEventListener('pagehide', () => anotar(false));
+  window.abrioMal = CAIDA.abriendo;
   if (window.abrioMal || typeof WebGL2RenderingContext === 'undefined') return;
   const G = WebGL2RenderingContext.prototype, o = {};
   for (const f of ['compileShader', 'shaderSource', 'attachShader', 'detachShader', 'deleteShader', 'linkProgram', 'useProgram', 'getProgramParameter', 'getShaderParameter', 'getActiveUniform',
@@ -2202,7 +2238,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda de a trozos y solo lo que llegó sano. Si la bajada se corta o se queda
 // quieta, sigue sola desde donde iba, y cerrar el juego a la mitad no pierde lo que ya llegó.
-const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "9ccf54021d81e422", "figuras.bin": "7173a7eb014d0180", "islas.bin": "7e192e63b8d54ede", "arenas.bin": "d51a7606bcfb5169", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "4b219a981fd18c93", "musica_isla.bin": "80853c44f89e3a18", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, TROZOS = {"motor.bin": [9519862, "8d7c30b9dad7790b3045a6390843857dd9bfcc696e0d8a25cf8b143ac24af6b6c91fe2e5a27b640d85beaeaf2ee5d326f3ba949eeb7e1cc2e3af26b5e6a683e954cb1d408991c4f11c52eee2b5c85199"], "juego.bin": [8290608, "bcb9837a73e8a09d95da926f7199b6fe6d429841efb806d5b4097685fd78f051d3e3144b5a4cc29ec69e06d4851839d611f2f8cf9036a000a8ad404cfaa62cdf"], "figuras.bin": [4584110, "bbc00a818d5bc5ac68940e5362541029fac3064ea8d7f2bf655ae375c14d5028254648534f23029a"], "islas.bin": [2978172, "2d6691805420eacd64cb09def0cc6d4d0321241720348ff5"], "arenas.bin": [6810305, "58c558df055831c46c4eb24fe70721ed10c05bf20078e673e7b31509d95c712772e5df72a39b1a54f664d850ff4b172fbadf6260aa1c324b"], "musica_batalla.bin": [980752, "8175417cba8e21f6"], "musica_castillo_del_jefe.bin": [1169408, "fcf70d4c3053493206c53285ba8f544d"], "musica_isla.bin": [2730512, "dc78f295c1c9f0217d5b001f086b27306baff07339ff5d65"], "musica_pelea_rey_supremo.bin": [1090560, "7ba1fbcc35ab5002c4a5b3433a08b447"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "f1ab52f18799ae47", "juego.bin": "a4939a3fc9cddea7", "figuras.bin": "7173a7eb014d0180", "islas.bin": "7e192e63b8d54ede", "arenas.bin": "d51a7606bcfb5169", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "4b219a981fd18c93", "musica_isla.bin": "80853c44f89e3a18", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, TROZOS = {"motor.bin": [4167424, "c2d2f9c8adc858bd6402c44b89918549c96737334cff7ea07e76da26af1f6be4"], "juego.bin": [8291904, "79b128faafde8862523237660f608b15d96a25efc0f8624b5ac72448d4e33cf0782ce315548143fb9645fcaf2e7a998235c9427c8f22c83a897f73ed393c0007"], "figuras.bin": [4584110, "bbc00a818d5bc5ac68940e5362541029fac3064ea8d7f2bf655ae375c14d5028254648534f23029a"], "islas.bin": [2978172, "2d6691805420eacd64cb09def0cc6d4d0321241720348ff5"], "arenas.bin": [6810305, "58c558df055831c46c4eb24fe70721ed10c05bf20078e673e7b31509d95c712772e5df72a39b1a54f664d850ff4b172fbadf6260aa1c324b"], "musica_batalla.bin": [980752, "8175417cba8e21f6"], "musica_castillo_del_jefe.bin": [1169408, "fcf70d4c3053493206c53285ba8f544d"], "musica_isla.bin": [2730512, "dc78f295c1c9f0217d5b001f086b27306baff07339ff5d65"], "musica_pelea_rey_supremo.bin": [1090560, "7ba1fbcc35ab5002c4a5b3433a08b447"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const conTope = (p, ms, si) => Promise.race([p, dormir(ms).then(() => si)]); // en algunos iPhone, lo guardado a veces no contesta nunca
@@ -2576,7 +2612,7 @@ function mordisco(en) {
 </script>
 <script>
 (async function () {
-  await traerEncendido('index.js?v=5ea5efb49803d36d');
+  await traerEncendido('index.js?v=efcda253f7e707d1');
   if (typeof DecompressionStream === 'undefined') return fallo(tx('Este celular necesita iOS 16.4 o más nuevo para el juego.'));
   const falta = Engine.getMissingFeatures({ threads: false });
   if (falta.length) {
@@ -2589,7 +2625,7 @@ function mordisco(en) {
     let van = 0;
     const cuenta = new TransformStream({ transform(pedazo, sale) {
       van += pedazo.byteLength;
-      BAJADA.motor = van / 9519862;
+      BAJADA.motor = van / 4167424;
       avanceBajada();
       sale.enqueue(pedazo);
     } });
@@ -2620,10 +2656,9 @@ function mordisco(en) {
       setTimeout(async () => {
         await traerLoQueFalta((que, datos) => motor.copyToFS('/horno/' + que, datos));
         anotarGuardado();
-        if (HUELLAS['musica_batalla.bin'] && MUSICA.nivel > 0 && !(navigator.connection && navigator.connection.saveData)) traerPieza('batalla').catch(() => {}); // para que la primera pelea no la espere
+        if (HUELLAS['musica_batalla.bin'] && MUSICA.nivel > 0 && !CAIDA.liviano && !(navigator.connection && navigator.connection.saveData)) traerPieza('batalla').catch(() => {}); // para que la primera pelea no la espere
       }, 2500);
     }, 1000);
-    window.atajoAbriendo && atajoAbriendo();
     cargaEtapa('encendido');
     await cargaToque; // si el cartel espera un toque, que alcance a llegar (web/carga.html)
     cargaArranca();
