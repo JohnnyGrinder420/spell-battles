@@ -182,7 +182,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = 'accffdaf6d', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '3e52c4b3d3', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -2037,7 +2037,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
   addEventListener('pagehide', () => anotar(false));
   if (window.abrioMal || typeof WebGL2RenderingContext === 'undefined') return;
   const G = WebGL2RenderingContext.prototype, o = {};
-  for (const f of ['compileShader', 'shaderSource', 'attachShader', 'linkProgram', 'useProgram', 'getProgramParameter', 'getShaderParameter', 'getActiveUniform',
+  for (const f of ['compileShader', 'shaderSource', 'attachShader', 'detachShader', 'deleteShader', 'linkProgram', 'useProgram', 'getProgramParameter', 'getShaderParameter', 'getActiveUniform',
     'getUniformLocation', 'getUniformBlockIndex', 'uniformBlockBinding', 'uniform1i', 'uniform1iv']) o[f] = G[f];
   const codigo = new WeakMap(), espera = new WeakMap(); // de cada parte, su código; de cada programa, lo que falta hacerle
   const sinArmar = new WeakSet();
@@ -2068,12 +2068,13 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
   function armar(gl, p) {
     const q = espera.get(p);
     espera.delete(p);
-    for (const s of q.partes) if (sinArmar.has(s)) { sinArmar.delete(s); o.compileShader.call(gl, s); }
+    for (const s of q.partes) if (sinArmar.has(s)) { sinArmar.delete(s); o.shaderSource.call(gl, s, codigo.get(s)); o.compileShader.call(gl, s); }
     o.linkProgram.call(gl, p);
     if (!o.getProgramParameter.call(gl, p, 35714)) {
       console.error('No se pudo preparar una pintura', gl.getProgramInfoLog(p), ...q.partes.map((s) => gl.getShaderInfoLog(s)));
       return;
     }
+    for (const s of q.partes) { o.detachShader.call(gl, p, s); o.deleteShader.call(gl, s); codigo.delete(s); } // ya armado, las partes sobran y pesan
     o.useProgram.call(gl, p);
     for (const [nombre, v] of q.puso) {
       const l = o.getUniformLocation.call(gl, p, nombre);
@@ -2089,7 +2090,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
     }
   }
 
-  G.shaderSource = function (s, c) { codigo.set(s, c); return o.shaderSource.call(this, s, c); };
+  G.shaderSource = function (s, c) { codigo.set(s, c); }; // al teléfono se le da recién cuando se arma
   G.compileShader = function (s) { sinArmar.add(s); };
   G.getShaderParameter = function (s, que) { return que === 35713 && sinArmar.has(s) ? true : o.getShaderParameter.call(this, s, que); };
   const partes = new WeakMap();
@@ -2201,7 +2202,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda de a trozos y solo lo que llegó sano. Si la bajada se corta o se queda
 // quieta, sigue sola desde donde iba, y cerrar el juego a la mitad no pierde lo que ya llegó.
-const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "3c742b05a7d3470a", "figuras.bin": "7173a7eb014d0180", "islas.bin": "7e192e63b8d54ede", "arenas.bin": "d51a7606bcfb5169", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "4b219a981fd18c93", "musica_isla.bin": "80853c44f89e3a18", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, TROZOS = {"motor.bin": [9519862, "8d7c30b9dad7790b3045a6390843857dd9bfcc696e0d8a25cf8b143ac24af6b6c91fe2e5a27b640d85beaeaf2ee5d326f3ba949eeb7e1cc2e3af26b5e6a683e954cb1d408991c4f11c52eee2b5c85199"], "juego.bin": [8290560, "ebbfc8b050c1a07c95da926f7199b6fe6d429841efb806d5b4097685fd78f051d3e3144b5a4cc29ec69e06d4851839d611f2f8cf9036a000cd0fe0a8c4409ef0"], "figuras.bin": [4584110, "bbc00a818d5bc5ac68940e5362541029fac3064ea8d7f2bf655ae375c14d5028254648534f23029a"], "islas.bin": [2978172, "2d6691805420eacd64cb09def0cc6d4d0321241720348ff5"], "arenas.bin": [6810305, "58c558df055831c46c4eb24fe70721ed10c05bf20078e673e7b31509d95c712772e5df72a39b1a54f664d850ff4b172fbadf6260aa1c324b"], "musica_batalla.bin": [980752, "8175417cba8e21f6"], "musica_castillo_del_jefe.bin": [1169408, "fcf70d4c3053493206c53285ba8f544d"], "musica_isla.bin": [2730512, "dc78f295c1c9f0217d5b001f086b27306baff07339ff5d65"], "musica_pelea_rey_supremo.bin": [1090560, "7ba1fbcc35ab5002c4a5b3433a08b447"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "b91b337b02071449", "juego.bin": "9ccf54021d81e422", "figuras.bin": "7173a7eb014d0180", "islas.bin": "7e192e63b8d54ede", "arenas.bin": "d51a7606bcfb5169", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "4b219a981fd18c93", "musica_isla.bin": "80853c44f89e3a18", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, TROZOS = {"motor.bin": [9519862, "8d7c30b9dad7790b3045a6390843857dd9bfcc696e0d8a25cf8b143ac24af6b6c91fe2e5a27b640d85beaeaf2ee5d326f3ba949eeb7e1cc2e3af26b5e6a683e954cb1d408991c4f11c52eee2b5c85199"], "juego.bin": [8290608, "bcb9837a73e8a09d95da926f7199b6fe6d429841efb806d5b4097685fd78f051d3e3144b5a4cc29ec69e06d4851839d611f2f8cf9036a000a8ad404cfaa62cdf"], "figuras.bin": [4584110, "bbc00a818d5bc5ac68940e5362541029fac3064ea8d7f2bf655ae375c14d5028254648534f23029a"], "islas.bin": [2978172, "2d6691805420eacd64cb09def0cc6d4d0321241720348ff5"], "arenas.bin": [6810305, "58c558df055831c46c4eb24fe70721ed10c05bf20078e673e7b31509d95c712772e5df72a39b1a54f664d850ff4b172fbadf6260aa1c324b"], "musica_batalla.bin": [980752, "8175417cba8e21f6"], "musica_castillo_del_jefe.bin": [1169408, "fcf70d4c3053493206c53285ba8f544d"], "musica_isla.bin": [2730512, "dc78f295c1c9f0217d5b001f086b27306baff07339ff5d65"], "musica_pelea_rey_supremo.bin": [1090560, "7ba1fbcc35ab5002c4a5b3433a08b447"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const conTope = (p, ms, si) => Promise.race([p, dormir(ms).then(() => si)]); // en algunos iPhone, lo guardado a veces no contesta nunca
@@ -2609,8 +2610,10 @@ function mordisco(en) {
     await motor.init('index');
     avance(0.73);
     await motor.preloadFile(await BAJANDO['juego.bin'], 'juego.pck');
+    BAJANDO['juego.bin'] = BAJANDO['motor.bin'] = null; // el motor ya tiene lo suyo: que no quede dos veces en la memoria
     cargaEtapa('copia');
-    for (const [que, datos] of await hornoGuardado) motor.copyToFS('/horno/' + que, datos);
+    const horneado = await hornoGuardado;
+    while (horneado.length) motor.copyToFS('/horno/' + horneado[0][0], horneado.shift()[1]);
     const espera = setInterval(() => { // lo que falte del horno, con el juego ya en pantalla y en un rato tranquilo
       if (!empezo || !window.enInicio) return;
       clearInterval(espera);
