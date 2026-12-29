@@ -185,7 +185,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '3fa0ef19fe', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = 'f4d284e754', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -221,7 +221,7 @@ if (PEDIDA) {
   .lado.fuego { clip-path: polygon(0 0, 61.4% 0, 37% 100%, 0 100%); background: radial-gradient(circle at var(--cx) var(--cy), #fff0b0 0, #ff9a2e 9vh, #d8371a 21vh, #6f1024 40vh, #240726 62vh); }
   .lado.agua { clip-path: polygon(61.4% 0, 100% 0, 100% 100%, 37% 100%); background: radial-gradient(circle at var(--cx) var(--cy), #eafcff 0, #5fd0ff 9vh, #2269e0 21vh, #1b2689 40vh, #0f0a3a 62vh); }
   .centro { left: var(--cx); top: var(--cy); width: 0; height: 0; }
-  .rayos { width: 300px; height: 300px; left: -150px; top: -150px; border-radius: 50%; background: repeating-conic-gradient(#fff3 0 5deg, #fff0 9deg 15deg, #fff3 20deg); -webkit-mask-image: radial-gradient(#000 12%, #0000 70%); mask-image: radial-gradient(#000 12%, #0000 70%); transform: scale(4); animation: girar 46s linear infinite; }
+  .rayos { width: 300px; height: 300px; left: -150px; top: -150px; background: 0 0 / 100% 100% no-repeat; transform: scale(4); animation: girar 46s linear infinite; }
   .cerros { left: 0; width: 100%; bottom: 20%; height: 44%; }
   .suelo { left: 0; top: 0; width: 12.5%; height: 12.5%; transform: scale(8); transform-origin: 0 0; background: linear-gradient(#0b082000 48%, #0b082099 58%, #0b0820ee 67%, #0b0820 74%); }
   .grieta { left: 30%; top: 0; width: 40%; height: 74%; opacity: 0; animation: chispazo 1.5s linear infinite; }
@@ -246,8 +246,8 @@ if (PEDIDA) {
   .aura svg { width: calc(62 * var(--u)); height: calc(74 * var(--u)); left: calc(-31 * var(--u)); top: calc(-42 * var(--u)); transform: scale(2); opacity: 0; animation: llamea .36s linear infinite; }
   .aura svg + svg { animation-delay: -.12s; } .aura svg + svg + svg { animation-delay: -.24s; }
   .trazos, .arcos, .piedras { left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .8s; }
-  .trazos div { width: 300px; height: 300px; left: -150px; top: -150px; border-radius: 50%; transform: scale(4.4); opacity: 0; animation: chispazo .3s linear infinite; -webkit-mask-image: radial-gradient(#0000 30%, #000 56%); mask-image: radial-gradient(#0000 30%, #000 56%); }
-  .trazos div + div { animation-delay: -.1s; } .trazos div + div + div { animation-delay: -.2s; }
+  .trazos div { width: 300px; height: 300px; left: -150px; top: -150px; background: 0 0 / 100% 100% no-repeat; transform: scale(4.4); opacity: 0; animation: trazos .3s linear infinite; }
+  @keyframes trazos { 0%, 24% { opacity: 1; transform: scale(4.4); } 26%, 33% { opacity: 0; transform: scale(4.4); } 33.1%, 57% { opacity: 1; transform: scale(4.4) rotate(131deg); } 59%, 66.5% { opacity: 0; transform: scale(4.4) rotate(131deg); } 66.6%, 90.5% { opacity: 1; transform: scale(4.4) rotate(247deg); } 92.5%, 100% { opacity: 0; transform: scale(4.4) rotate(247deg); } }
   .arcos svg { width: calc(96 * var(--u)); height: calc(104 * var(--u)); left: calc(-48 * var(--u)); top: calc(-50 * var(--u)); opacity: 0; animation: chispazo .84s linear infinite; }
   .arcos svg + svg { animation-delay: -.28s; } .arcos svg + svg + svg { animation-delay: -.56s; }
   .piedra { opacity: 0; animation: flota var(--d) linear var(--e) infinite; }
@@ -294,15 +294,16 @@ if (PEDIDA) {
   .pide { left: 0; right: 0; top: calc(46% + 37 * var(--u)); text-align: center; font-size: min(30px, 7.6vw); font-weight: 800; color: #ffe27a; text-shadow: 0 2px 0 #3a0d3f, 0 0 14px #1a0852; opacity: 0; }
   .toca .pide { opacity: 1; animation: pide .85s ease-in-out infinite alternate; }
   #carga.mordio .noche, #carga.mordio .fauce, #carga.mordio .sedal, #carga.mordio .fogonazo, #carga.mordio .entero, #carga.mordio .figura { animation-delay: -.9s; } /* la carnada ya bajó: se salta ese trecho */
-  .brillo { inset: 0; overflow: hidden; -webkit-mask: var(--letras) 0 0 / 100% 100%; mask: var(--letras) 0 0 / 100% 100%; }
+  .brillo { inset: 0; overflow: hidden; opacity: 0; -webkit-mask: var(--letras) 0 0 / 100% 100%; mask: var(--letras) 0 0 / 100% 100%; }
   .brillo i { position: absolute; top: -10%; height: 120%; width: 16%; left: 0; background: linear-gradient(90deg, #fff0, #fffd, #fff0); transform: translateX(-160%) skewX(-18deg); }
-  #carga.va .brillo i { animation: pasa 4.8s ease-in-out infinite; }
+  #carga.va .brillo { animation: asoma 4.8s linear infinite; } #carga.va .brillo i { animation: pasa 4.8s ease-in-out infinite; } /* recortar por las letras cuesta en cada cuadro: solo está mientras pasa */
   /* La pista de Carlita: corre sobre la barra. Doce cuadros que se turnan y uno en el aire. Los turnos los arma zancada(), más abajo */
   .pista { left: 0; right: 0; top: calc(13 * var(--u)); height: calc(30 * var(--u)); pointer-events: none; }
   .perrita { width: calc(31 * var(--u)); height: calc(26.8 * var(--u)); left: calc(50% - 43 * var(--u)); bottom: calc(-4.3 * var(--u)); will-change: transform; }
   .perrita div { inset: 0; }
   .perrita .cuadro { background: 0 0 / 1300% 100% no-repeat; opacity: 0; will-change: opacity; }
-  .nam { width: calc(12 * var(--u)); height: calc(12 * var(--u)); left: calc(50% - 27 * var(--u)); bottom: calc(21 * var(--u)); border-radius: 50%; opacity: 0; background: repeating-conic-gradient(#ffe27a 0 14deg, #ffe27a00 14deg 45deg); -webkit-mask-image: radial-gradient(#0000 38%, #000 40% 68%, #0000 70%); mask-image: radial-gradient(#0000 38%, #000 40% 68%, #0000 70%); }
+  .nam { width: calc(12 * var(--u)); height: calc(12 * var(--u)); left: calc(50% - 27 * var(--u)); bottom: calc(21 * var(--u)); opacity: 0; }
+  #carga .nam svg { inset: 0; width: 100%; height: 100%; }
   .polvo { left: calc(50% - 35 * var(--u)); bottom: 0; width: calc(2.6 * var(--u)); height: calc(2.6 * var(--u)); border-radius: 50%; background: #ffe9c0; opacity: 0; animation: polvo .48s ease-out infinite; }
   .brisa { left: 0; height: 2px; width: calc(13 * var(--u)); border-radius: 1px; background: linear-gradient(90deg, #fff0, #cfe0ff66); animation: brisa var(--d) linear var(--e) infinite; }
   .polvo.b { animation-delay: -.24s; }
@@ -361,6 +362,7 @@ if (PEDIDA) {
   @keyframes fogonazo { 0%, 53.5% { opacity: 0; transform: scale(.2); } 56% { opacity: 1; transform: scale(2.4); } 60% { opacity: .9; transform: scale(4.4); } 70%, 100% { opacity: 0; transform: scale(9); } }
   @keyframes estalla { 0%, 56% { opacity: 0; transform: translateY(-20vh) scale(.15) rotate(-6deg); } 57% { opacity: 1; } 66% { opacity: 1; transform: translateY(-7vh) scale(1.42) rotate(2deg); } 76% { transform: translateY(0) scale(.93); } 83% { transform: scale(1.04); } 89%, 100% { opacity: 1; transform: none; } }
   @keyframes pasa { 0%, 78% { transform: translateX(-160%) skewX(-18deg); } 97%, 100% { transform: translateX(760%) skewX(-18deg); } }
+  @keyframes asoma { 0%, 77.5% { opacity: 0; } 77.6%, 97.5% { opacity: 1; } 97.6%, 100% { opacity: 0; } }
   @keyframes toca { from { transform: translateY(-5px) rotate(-8deg); } to { transform: translateY(3px) scale(.92) rotate(-8deg); } }
   @keyframes titila { to { transform: scale(.72); opacity: .7; } }
   @keyframes consejo { 0% { opacity: 0; transform: translateY(8px); } 2%, 11.5% { opacity: 1; transform: none; } 13.5%, 100% { opacity: 0; transform: translateY(-8px); } }
@@ -377,7 +379,7 @@ if (PEDIDA) {
   <svg class="grieta b" viewBox="117 0 156 625" preserveAspectRatio="none" aria-hidden="true"></svg>
   <svg class="grieta c" viewBox="117 0 156 625" preserveAspectRatio="none" aria-hidden="true"></svg>
   <div class="centro">
-    <div class="trazos" id="trazos"><div></div><div></div><div></div></div>
+    <div class="trazos" id="trazos"><div></div></div>
     <div class="figura carbon"><div></div></div>
     <div class="figura rafaga"><div></div></div>
     <div class="heroe">
@@ -424,6 +426,22 @@ function avance(k) {
   for (const [que, desde, hasta, tope] of [['piedras', .2, .4, 1], ['trazos', .45, 1, .55], ['arcos', .7, .8, 1]]) document.getElementById(que).style.opacity = tope * Math.max(0, Math.min(1, (vaCarga - desde) / (hasta - desde)));
 }
 function cargaAvance(k) { avance(0.76 + 0.24 * k); }
+// Si la tarjeta de video ya terminó lo que el juego le pidió hasta la primera vez que se pregunta (lo llama vista/calentar.gd).
+let valla = null, vallaDesde = 0;
+function cargaAlDia() {
+  const gl = document.getElementById('juego').getContext('webgl2');
+  if (!gl || !gl.fenceSync || gl.isContextLost()) return true;
+  if (!valla) {
+    valla = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    vallaDesde = performance.now();
+    return !valla;
+  }
+  if (gl.clientWaitSync(valla, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - vallaDesde < 8000) return false;
+  gl.deleteSync(valla);
+  valla = null;
+  return true;
+}
 function cargaLista() {
   const c = document.getElementById('carga');
   if (!c || empezo) return;
@@ -514,11 +532,26 @@ function cargaEtapa(cual) { etapa = cual; paso = 0; tardo.push(cual + ' ' + (per
   };
   document.getElementById('late').innerHTML = `<svg viewBox="0 0 100 119"><defs>${[['au1', '#ff4d12', '#ffb52e', '#38a4ff', '#1f5cff'], ['au2', '#ff9a2e', '#fff0a8', '#a8ecff', '#4fb8ff'], ['au3', '#ffc94a', '#fff6cc', '#d8f8ff', '#8fdcff']].map((q) => `<linearGradient id="${q[0]}"><stop offset=".12" stop-color="${q[1]}"/><stop offset=".44" stop-color="${q[2]}"/><stop offset=".6" stop-color="${q[3]}"/><stop offset=".88" stop-color="${q[4]}"/></linearGradient>`).join('')}<linearGradient id="auf" x2="0" y2="1"><stop offset=".6" stop-color="#fff"/><stop offset=".8" stop-color="#000"/></linearGradient><mask id="aum" maskUnits="userSpaceOnUse" x="-60" y="-60" width="220" height="190"><rect x="-60" y="-60" width="220" height="60.500" fill="#fff"/><rect x="-60" width="220" height="119" fill="url(#auf)"/></mask></defs></svg>`.replace('</svg>', '')
     + [0, 1, 2].map((k) => { const d = lenguas(), p = [[1, 'au1', .66], [.83, 'au2', .8], [.63, 'au3', .8]].map((q) => `<path d="${d}" fill="url(#${q[1]})" opacity="${q[2]}" transform="translate(50 74) scale(${q[0]}) translate(-50 -74)"/>`).join(''); return (k ? '<svg viewBox="0 0 100 119">' : '') + '<g mask="url(#aum)">' + p + '</g></svg>'; }).join('');
-  // Los trazos de velocidad, los arcos de rayo que lo rodean y las piedras que se levantan del suelo.
+  // Los rayos de luz y los trazos de velocidad. Se pintan una vez, con el borde ya difuminado: recortarlos con una máscara
+  // costaba un tercio de cada cuadro, y con el teléfono preparando el juego hacía correr a tirones a Carlita.
+  const pinta = (x, giro, borde) => { // giro: cuánto brilla en cada grado; borde: cuánto a esa distancia del centro
+    const L = 300, l = document.createElement('canvas'), h = l.getContext('2d'), im = h.createImageData(L, L), g = Array.from({ length: 3600 }, (_, k) => giro(k / 10));
+    l.width = l.height = L;
+    for (let i = 0, y = 0; y < L; y++) for (let q = 0; q < L; q++, i += 4) {
+      const a = q - L / 2 + .5, b = y - L / 2 + .5, r = Math.hypot(a, b);
+      im.data[i] = im.data[i + 1] = im.data[i + 2] = 255;
+      if (r < L / 2) im.data[i + 3] = 255 * borde(r) * g[Math.floor((Math.atan2(a, -b) / Math.PI * 1800 + 3600) % 3600)];
+    }
+    h.putImageData(im, 0, 0);
+    x.style.backgroundImage = `url("${l.toDataURL()}")`;
+  };
+  const tramo = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
+  pinta(c.querySelector('.rayos'), (g) => .2 * (g % 20 < 9 ? 1 - tramo(g % 20, 5, 9) : tramo(g % 20, 15, 20)), (r) => 1 - tramo(r, 25, 148));
+  // Los arcos de rayo que lo rodean y las piedras que se levantan del suelo.
   for (const x of document.getElementById('trazos').children) {
     let g = 0, q = [];
-    while (g < 350) { const a = azar(5, 19), w = azar(.5, 2.2); q.push(`#fff0 ${(g + a).toFixed(1)}deg, #fff ${(g + a + w / 2).toFixed(1)}deg, #fff0 ${(g + a + w).toFixed(1)}deg`); g += a + w; }
-    x.style.background = `conic-gradient(#fff0 0deg, ${q.join(', ')}, #fff0 360deg)`;
+    while (g < 350) { const w = azar(.5, 2.2); g += azar(5, 19); q.push([g + w / 2, w / 2]); g += w; }
+    pinta(x, (k) => Math.max(0, ...q.map(([m, w]) => 1 - Math.abs(k - m) / w)), (r) => tramo(r, 64, 119));
   }
   for (const x of document.getElementById('arcos').children) {
     let d = '';
@@ -530,7 +563,7 @@ function cargaEtapa(cual) { etapa = cual; paso = 0; tardo.push(cual + ' ' + (per
   }
   document.getElementById('piedras').innerHTML = Array.from({ length: 11 }, (_, k) => {
     const l = k % 2 ? 1 : -1, t = azar(3, 7.5), x = l * azar(14, 47), fuego = x < 0;
-    return `<div class="piedra" style="left:calc(${x.toFixed(0)} * var(--u));top:calc(${azar(34, 50).toFixed(0)} * var(--u));width:calc(${t.toFixed(1)} * var(--u));height:calc(${(t * .85).toFixed(1)} * var(--u));clip-path:polygon(${['22% 4%, 74% 0, 100% 44%, 78% 96%, 26% 100%, 0 52%', '40% 0, 92% 20%, 100% 70%, 58% 100%, 8% 82%, 0 30%'][k % 2]});background:linear-gradient(${fuego ? '115deg, #ff9a4a 0 22%, #6b2f45 24% 60%, #3a1636 62%' : '245deg, #8fdcff 0 22%, #3d458f 24% 60%, #1c1a55 62%'});--x:${(x * .16).toFixed(0)}vw;--y:${azar(-44, -26).toFixed(0)}vh;--g:${azar(-200, 200).toFixed(0)}deg;--d:${azar(3, 5.5).toFixed(1)}s;--e:-${azar(0, 5).toFixed(1)}s"></div>`;
+    return `<div class="piedra" style="left:calc(${x.toFixed(0)} * var(--u));top:calc(${azar(34, 50).toFixed(0)} * var(--u));width:calc(${t.toFixed(1)} * var(--u));height:calc(${(t * .85).toFixed(1)} * var(--u));--x:${(x * .16).toFixed(0)}vw;--y:${azar(-44, -26).toFixed(0)}vh;--g:${azar(-200, 200).toFixed(0)}deg;--d:${azar(3, 5.5).toFixed(1)}s;--e:-${azar(0, 5).toFixed(1)}s"><svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:100%"><defs><linearGradient id="pi${k}" ${fuego ? '' : 'x1="1" x2="0"'} y2=".47">${(fuego ? ['#ff9a4a', '#6b2f45', '#3a1636'] : ['#8fdcff', '#3d458f', '#1c1a55']).map((t, i) => `<stop offset="${[0, .24, .62][i]}" stop-color="${t}"/><stop offset="${[.22, .6, 1][i]}" stop-color="${t}"/>`).join('')}</linearGradient></defs><path fill="url(#pi${k})" d="${['M22 4 74 0 100 44 78 96 26 100 0 52z', 'M40 0 92 20 100 70 58 100 8 82 0 30z'][k % 2]}"/></svg></div>`;
   }).join('');
   document.getElementById('brasas').innerHTML = Array.from({ length: 14 }, (_, i) => {
     const x = azar(0, 100), color = x < 50 ? ['#ffd23f', '#ff8b2b', '#fff0a8'][i % 3] : ['#8ff4ff', '#cfe9ff', '#b79bff'][i % 3];
@@ -562,6 +595,7 @@ function cargaEtapa(cual) { etapa = cual; paso = 0; tardo.push(cual + ' ' + (per
     if (c.classList.contains('toca')) c.classList.add('mordio');
     c.classList.add('va');
     c.classList.remove('toca');
+    setTimeout(() => { const e = c.querySelector('.estreno'); if (e) e.remove(); }, 2900); // ya pasó: que no siga ocupando memoria
     // Tocada, falta que se levante el dedo (recién ahí el teléfono deja sonar) y que queden listos los primeros trozos.
     Promise.race([Promise.all([tresCuadros(), alTocar || 0]), new Promise((si) => setTimeout(si, alTocar ? 4000 : 1600))]).then(mordio);
   }
@@ -582,7 +616,7 @@ function cargaEtapa(cual) { etapa = cual; paso = 0; tardo.push(cual + ' ' + (per
   const PIROPOS = [[0, '¡Vamos, Carlita!'], [5, '¡Buena chica!'], [12, '¡Qué salto!'], [22, '¡Imparable!'], [35, '¡Campeona!']];
   pista.innerHTML = [[7, .8, 0], [16, 1.1, .5], [24, .95, .2], [28, 1.3, .9]].map((q) => `<div class="brisa" style="bottom:calc(${q[0]} * var(--u));--d:${q[1]}s;--e:-${q[2]}s"></div>`).join('')
     + '<div class="polvo"></div><div class="polvo b"></div><div class="perrita"><div class="corre">' + '<div class="cuadro"></div>'.repeat(12) + '</div><div class="cuadro"></div></div>'
-    + `<div class="cosa"><div><div class="gira"><svg viewBox="0 0 100 100">${HUESO}</svg><svg viewBox="0 0 100 100">${PELOTA}</svg></div></div></div>`.repeat(3) + '<div class="nam"></div>';
+    + `<div class="cosa"><div><div class="gira"><svg viewBox="0 0 100 100">${HUESO}</svg><svg viewBox="0 0 100 100">${PELOTA}</svg></div></div></div>`.repeat(3) + '<div class="nam"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#ffe27a" stroke-width="21" stroke-dasharray="9.3 20.55"/></svg></div>';
   const perrita = pista.querySelector('.perrita'), corre = pista.querySelector('.corre'), cuadros = [...pista.querySelectorAll('.cuadro')], nam = pista.querySelector('.nam');
   cuadros.forEach((x, k) => { x.style.backgroundPosition = `${k * 100 / 12}% 0`; x.style.backgroundImage = `url("${dibujo.carlita}")`; });
   const SALTO = 620, VUELTA = 2400, CADA = VUELTA / 2, u = (pista.offsetHeight / 30) || 3, ancho = c.offsetWidth, sale = ancho + 8 * u, llega = -8 * u, boca = ancho / 2 - 21 * u, ALTO = 14 * u;
@@ -2402,7 +2436,7 @@ window.CAIDA = (() => {
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda de a trozos y solo lo que llegó sano. Si la bajada se corta o se queda
 // quieta, sigue sola desde donde iba, y cerrar el juego a la mitad no pierde lo que ya llegó.
-const HUELLAS = {"motor.bin": "59a96bbc5ab65aa5", "juego.bin": "c8803d68f68ff8f9", "encendido.js": "591f3913fc91841e", "figuras.bin": "678fe05c6c8ec835", "islas.bin": "2922d1991c3d5d39", "arenas.bin": "eab8c84ebcdf0264", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "92e8e805c3cf421c", "musica_isla.bin": "ae1219d5b2f4ec93", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, TROZOS = {"motor.bin": [4011640, "0c6908ef9bb3b969b1c43c6f16d41c0737bfeda25c283fc1dd441b3a15c6a80b"], "juego.bin": [8932348, "6c735d7028639b183a3d948f7a09f62a5c63ad75489d054bd88a377ca3d5ff0e80bfa6e00616ca673800c372bc31943720a236732b9db9b12ec7fd2d118ecc34b96e202f02aa6c0e"], "encendido.js": [247559, "591f3913fc91841e"], "figuras.bin": [5730649, "1138c5627a67bbc66db3c29c7d61b8a3c367f48a23337ae9b997f60eb5aaa3d57982bcf72ac8ab680ecd1740d9cceec9"], "islas.bin": [4614821, "c8690eb8b8360cd460aceeb9d2706b2865a5fdd9fbb225251e48067ae29462c65d0c8c110ac448a9"], "arenas.bin": [9668259, "87bb5d0700182535fb942d575dbd841f415abb8634fc86dbedf2b82cde1efc54eebbc6f82a9df83d502ab49247f41d7a12a96c533077ea6952fdb96e0c6ec498f02c5cf4d8dd95aace4e66dc6646fd79"], "musica_batalla.bin": [980752, "8175417cba8e21f6"], "musica_castillo_del_jefe.bin": [1169408, "f7133253505843b669eef24b64e925cf"], "musica_isla.bin": [2184464, "77ce9074497807a38bfe83310e297d26ff27217a0e623135"], "musica_pelea_rey_supremo.bin": [1090560, "7ba1fbcc35ab5002c4a5b3433a08b447"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "59a96bbc5ab65aa5", "juego.bin": "f46ec7f844b09480", "encendido.js": "591f3913fc91841e", "figuras.bin": "678fe05c6c8ec835", "islas.bin": "600a08d102da6a30", "arenas.bin": "eab8c84ebcdf0264", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "92e8e805c3cf421c", "musica_isla.bin": "ae1219d5b2f4ec93", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, TROZOS = {"motor.bin": [4011640, "0c6908ef9bb3b969b1c43c6f16d41c0737bfeda25c283fc1dd441b3a15c6a80b"], "juego.bin": [8943916, "a057e59b6938de973a3d948f7a09f62a0c63c8e94e043d775320e550a485ab6b35f5af6ce56aca51d9710f76c0f0c501fee017cb8d76ab9c829212c91ed5e7a42b78869aff657343"], "encendido.js": [247559, "591f3913fc91841e"], "figuras.bin": [5730649, "1138c5627a67bbc66db3c29c7d61b8a3c367f48a23337ae9b997f60eb5aaa3d57982bcf72ac8ab680ecd1740d9cceec9"], "islas.bin": [4629880, "7376a1373f02419aee8bf9787ef0a78981aa3bc7e45baf7f55eecd6d8d0ce509a0dc0568e7660e02"], "arenas.bin": [9668259, "87bb5d0700182535fb942d575dbd841f415abb8634fc86dbedf2b82cde1efc54eebbc6f82a9df83d502ab49247f41d7a12a96c533077ea6952fdb96e0c6ec498f02c5cf4d8dd95aace4e66dc6646fd79"], "musica_batalla.bin": [980752, "8175417cba8e21f6"], "musica_castillo_del_jefe.bin": [1169408, "f7133253505843b669eef24b64e925cf"], "musica_isla.bin": [2184464, "77ce9074497807a38bfe83310e297d26ff27217a0e623135"], "musica_pelea_rey_supremo.bin": [1090560, "7ba1fbcc35ab5002c4a5b3433a08b447"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const conTope = (p, ms, si) => Promise.race([p, dormir(ms).then(() => si)]); // en algunos iPhone, lo guardado a veces no contesta nunca
