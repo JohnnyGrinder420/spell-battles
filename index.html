@@ -71,7 +71,7 @@
   #charla { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 2; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #180d31; padding: var(--sup) 0 var(--inf); }
   #charla > * { position: relative; width: 100%; max-width: 560px; margin: 0 auto; box-sizing: border-box; }
   #charla_salon { --an: max(100vw, 46.2vh); position: absolute !important; left: 50%; top: 0; width: var(--an) !important; max-width: none !important; height: calc(var(--an) * 2.166); margin-left: calc(var(--an) / -2) !important; background: 0 0 / 100% 100%; pointer-events: none; }
-  #charla #charla_salon .cara { position: absolute; left: 37.5%; top: 20.5%; width: 25%; height: auto; aspect-ratio: 1; } /* sobre el paño del estandarte */
+  #charla #charla_salon .cara { position: absolute; left: 21%; top: 17.6%; width: 58%; height: auto; aspect-ratio: 1; } /* el estandarte del clan, entre las dos antorchas */
   #charla_salon::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#180d3100 0%, #180d3159 38%, #180d31a6 72%, #180d31e6 100%); }
   #charla header { display: flex; align-items: center; gap: 11px; padding: 9px 12px 10px; max-width: none; background: linear-gradient(#5a3699, #3b2170); border-bottom: 3px solid #ffb52e; box-shadow: 0 5px 16px #0b062099; z-index: 1; }
   #charla header > div:not([id]) { flex: 1; min-width: 0; }
@@ -182,7 +182,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '3d5e03b27b', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '0b02470e28', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -824,7 +824,7 @@ function cargaEtapa(cual) { etapa = cual; paso = 0; tardo.push(cual + ' ' + (per
   </div>
 </div></div>
 <div id="charla" role="dialog" aria-labelledby="charla_t" hidden>
-  <div id="charla_salon"><i class="cara" data-g="clan"></i></div>
+  <div id="charla_salon"><i class="cara" data-g="tela"></i></div>
   <header><i class="cara clan" data-g="clan"></i><div><h2 id="charla_t"></h2><p id="charla_d"></p></div><div id="charla_quienes"></div><button class="redondo" id="charla_x" aria-label="Cerrar el chat">✕</button></header>
   <div id="charla_lista"></div>
   <p id="charla_nota" role="status"></p>
@@ -1686,7 +1686,7 @@ function charlaPintar(donde) {
   for (const el of donde.querySelectorAll('[data-a]')) if (laminas.gente && +el.dataset.a < laminas.gente.que.length) casilla(el, laminas.gente, +el.dataset.a);
   for (const el of donde.querySelectorAll('[data-g]')) {
     const l = laminas[el.dataset.g];
-    if (!l) { if (el.dataset.g !== 'clan' && !charlaPedidas.has(el.dataset.g)) { charlaPedidas.add(el.dataset.g); charlaDecide('dibujo', el.dataset.g); } continue; }
+    if (!l) { if (el.dataset.g !== 'clan' && el.dataset.g !== 'tela' && !charlaPedidas.has(el.dataset.g)) { charlaPedidas.add(el.dataset.g); charlaDecide('dibujo', el.dataset.g); } continue; }
     casilla(el, l, Math.min(9, l.n * l.f - 1)); // quieta, en su mejor momento
     const va = el.dataset.m ? performance.now() - (charlaVistos.get(el.dataset.m) || charlaVistos.set(el.dataset.m, performance.now()).get(el.dataset.m)) : 1e9;
     if (va < 7200 && !el.classList.contains('vivo')) { el.style.animationDelay = -va + 'ms'; el.classList.add('vivo'); } // la lista se vuelve a armar con cada mensaje: que siga donde iba
@@ -1723,7 +1723,7 @@ const charlaDecide = (que, dato) => preguntar(window.charlaPide, que, String(dat
 function charlaAbrir(json) {
   charla = JSON.parse(json);
   $('charla').className = charla.como;
-  if (charla.salon) $('charla_salon').style.backgroundImage = 'url("salon.webp?v=c0506f3e50718756")'; // se baja recién aquí
+  if (charla.salon) $('charla_salon').style.backgroundImage = 'url("salon.webp?v=87bca077b9bf5e33")'; // se baja recién aquí
   charlaBandeja(false);
   $('charla_t').textContent = charla.titulo;
   $('charla_d').textContent = charla.detalle || '';
@@ -2264,7 +2264,7 @@ window.CAIDA = (() => {
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda de a trozos y solo lo que llegó sano. Si la bajada se corta o se queda
 // quieta, sigue sola desde donde iba, y cerrar el juego a la mitad no pierde lo que ya llegó.
-const HUELLAS = {"motor.bin": "f67220c7fc51edb8", "juego.bin": "f27a993d19c8d43f", "encendido.js": "591f3913fc91841e", "figuras.bin": "53e4f14a00458304", "islas.bin": "11e581afc1b38495", "arenas.bin": "c6a2e6cc7f22fc36", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "92e8e805c3cf421c", "musica_isla.bin": "46659d40bffe28bf", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, TROZOS = {"motor.bin": [4169149, "fef79b83e960e22f11ce193a798822da7288283c19fde7e22e4f060128d3ab49"], "juego.bin": [8537432, "4ba93381e8e485cd3bcc5f308878be47c4ddf55856305533d4de9e39ccae4ccf90a7daba5f44dd5e9b6148f4aff94443c2b58c222520852e4857286f70cc5719871c876dcd9e7e8a"], "encendido.js": [247559, "591f3913fc91841e"], "figuras.bin": [5880783, "9049f542ca8b1ac1cf03deb0050ca39e1dcfb8da972f3fb49ad7df4e846748003974687d2b3235701b46b3389c02a1d7"], "islas.bin": [3683313, "c1ddba4c7521291302381fa89bc647ed6215488f9d6106e676269ddcf485ef27"], "arenas.bin": [8184590, "fe80cb91492a72e1373407d51e6953d3dd726719e565779a369a4913c12aa6a605e41eef4cde7677970252b0a8b79e560c105863fc91198d8afe5d941e377bc6"], "musica_batalla.bin": [980752, "8175417cba8e21f6"], "musica_castillo_del_jefe.bin": [1169408, "f7133253505843b669eef24b64e925cf"], "musica_isla.bin": [2730512, "d9b6b01fed566febf4b897943ccc514101dd8dfacebbb6bd"], "musica_pelea_rey_supremo.bin": [1090560, "7ba1fbcc35ab5002c4a5b3433a08b447"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "f67220c7fc51edb8", "juego.bin": "92e38c1369583b01", "encendido.js": "591f3913fc91841e", "figuras.bin": "53e4f14a00458304", "islas.bin": "11e581afc1b38495", "arenas.bin": "dca75904ddb0e7f1", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "92e8e805c3cf421c", "musica_isla.bin": "46659d40bffe28bf", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, TROZOS = {"motor.bin": [4169149, "fef79b83e960e22f11ce193a798822da7288283c19fde7e22e4f060128d3ab49"], "juego.bin": [8663976, "b51e839762bfd18f973d5c0669370537aecb12fcf2f709246c421a078da0b0224f3131eff52d2b46d8d99ba641628ee32e2b1caab476bbfccd707f43a2c90856f9b1152a5147571f"], "encendido.js": [247559, "591f3913fc91841e"], "figuras.bin": [5880783, "9049f542ca8b1ac1cf03deb0050ca39e1dcfb8da972f3fb49ad7df4e846748003974687d2b3235701b46b3389c02a1d7"], "islas.bin": [3683313, "c1ddba4c7521291302381fa89bc647ed6215488f9d6106e676269ddcf485ef27"], "arenas.bin": [8181266, "d4e0a312931ba7b9373407d51e6953d3dd726719e565779a369a4913c12aa6a605e41eef4cde7677970252b0a8b79e560c105863fc91198d83edd133ab3f64c4"], "musica_batalla.bin": [980752, "8175417cba8e21f6"], "musica_castillo_del_jefe.bin": [1169408, "f7133253505843b669eef24b64e925cf"], "musica_isla.bin": [2730512, "d9b6b01fed566febf4b897943ccc514101dd8dfacebbb6bd"], "musica_pelea_rey_supremo.bin": [1090560, "7ba1fbcc35ab5002c4a5b3433a08b447"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const conTope = (p, ms, si) => Promise.race([p, dormir(ms).then(() => si)]); // en algunos iPhone, lo guardado a veces no contesta nunca
