@@ -182,7 +182,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = 'a6690190cf', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '2ea03398e9', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -2264,7 +2264,7 @@ window.CAIDA = (() => {
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda de a trozos y solo lo que llegó sano. Si la bajada se corta o se queda
 // quieta, sigue sola desde donde iba, y cerrar el juego a la mitad no pierde lo que ya llegó.
-const HUELLAS = {"motor.bin": "f67220c7fc51edb8", "juego.bin": "7c103683667ce4bb", "encendido.js": "591f3913fc91841e", "figuras.bin": "7173a7eb014d0180", "islas.bin": "7e192e63b8d54ede", "arenas.bin": "d51a7606bcfb5169", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "4b219a981fd18c93", "musica_isla.bin": "80853c44f89e3a18", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, TROZOS = {"motor.bin": [4169149, "fef79b83e960e22f11ce193a798822da7288283c19fde7e22e4f060128d3ab49"], "juego.bin": [8298000, "2835667cff910982ad852115b583ed08a72f50aec5094373c0cbacfccfda54efd709c0aa08396651e7a8c44b16eebfc344d7c9145b7c4f495d9a8718c8915fd0"], "encendido.js": [247559, "591f3913fc91841e"], "figuras.bin": [4584110, "bbc00a818d5bc5ac68940e5362541029fac3064ea8d7f2bf655ae375c14d5028254648534f23029a"], "islas.bin": [2978172, "2d6691805420eacd64cb09def0cc6d4d0321241720348ff5"], "arenas.bin": [6810305, "58c558df055831c46c4eb24fe70721ed10c05bf20078e673e7b31509d95c712772e5df72a39b1a54f664d850ff4b172fbadf6260aa1c324b"], "musica_batalla.bin": [980752, "8175417cba8e21f6"], "musica_castillo_del_jefe.bin": [1169408, "fcf70d4c3053493206c53285ba8f544d"], "musica_isla.bin": [2730512, "dc78f295c1c9f0217d5b001f086b27306baff07339ff5d65"], "musica_pelea_rey_supremo.bin": [1090560, "7ba1fbcc35ab5002c4a5b3433a08b447"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "f67220c7fc51edb8", "juego.bin": "173d0edd17a5e1b9", "encendido.js": "591f3913fc91841e", "figuras.bin": "7173a7eb014d0180", "islas.bin": "7e192e63b8d54ede", "arenas.bin": "d51a7606bcfb5169", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "92e8e805c3cf421c", "musica_isla.bin": "46659d40bffe28bf", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, TROZOS = {"motor.bin": [4169149, "fef79b83e960e22f11ce193a798822da7288283c19fde7e22e4f060128d3ab49"], "juego.bin": [8298080, "67d323ed82f76fc1ad852115b583ed08a72f50aec5094373c0cbacfccfda54efd709c0aa083966512db0a8920897b66644d7c9145b7c4f49df22ada8fc9155a4"], "encendido.js": [247559, "591f3913fc91841e"], "figuras.bin": [4584110, "bbc00a818d5bc5ac68940e5362541029fac3064ea8d7f2bf655ae375c14d5028254648534f23029a"], "islas.bin": [2978172, "2d6691805420eacd64cb09def0cc6d4d0321241720348ff5"], "arenas.bin": [6810305, "58c558df055831c46c4eb24fe70721ed10c05bf20078e673e7b31509d95c712772e5df72a39b1a54f664d850ff4b172fbadf6260aa1c324b"], "musica_batalla.bin": [980752, "8175417cba8e21f6"], "musica_castillo_del_jefe.bin": [1169408, "f7133253505843b669eef24b64e925cf"], "musica_isla.bin": [2730512, "d9b6b01fed566febf4b897943ccc514101dd8dfacebbb6bd"], "musica_pelea_rey_supremo.bin": [1090560, "7ba1fbcc35ab5002c4a5b3433a08b447"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const conTope = (p, ms, si) => Promise.race([p, dormir(ms).then(() => si)]); // en algunos iPhone, lo guardado a veces no contesta nunca
@@ -2588,7 +2588,8 @@ const LO_ELEGIDO = (() => {
   let v = {};
   try { v = JSON.parse(localStorage.getItem('spell_battles') || '{}').volumen || {}; } catch (e) {}
   const de = (x, si) => typeof x === 'number' ? Math.max(0, Math.min(1, x)) : si;
-  return { musica: v.bajo || Math.abs(de(v.musica, 0) - 0.7) > 0.001 ? de(v.musica, 0.3) : 0.3, sonidos: de(v.sonidos, 1) }; // igual que Guardado._al_dia
+  const m = de(v.musica, 0.4), nunca = (x) => Math.abs(m - x) < 0.001; // lo que vino de fábrica antes, si nadie lo movió
+  return { musica: (!v.bajo && nunca(0.7)) || (!(v.bajo > 1) && nunca(0.3)) ? 0.4 : m, sonidos: de(v.sonidos, 1) }; // igual que Guardado._al_dia
 })();
 Object.assign(MUSICA, { quiere: 'pelea_rey_supremo', fuerza: 0.9, nivel: LO_ELEGIDO.musica ** 2, adelanta: 30 });
 // Un iPhone nunca deja sonar sin un toque. Los demás a veces sí, si el juego está instalado: se prueba.
