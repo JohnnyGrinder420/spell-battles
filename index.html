@@ -182,7 +182,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '5fbc42c384', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '3d5e03b27b', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -1723,7 +1723,7 @@ const charlaDecide = (que, dato) => preguntar(window.charlaPide, que, String(dat
 function charlaAbrir(json) {
   charla = JSON.parse(json);
   $('charla').className = charla.como;
-  if (charla.salon) $('charla_salon').style.backgroundImage = 'url("salon.webp?v=a1d7d91f2a5b7b0f")'; // se baja recién aquí
+  if (charla.salon) $('charla_salon').style.backgroundImage = 'url("salon.webp?v=c0506f3e50718756")'; // se baja recién aquí
   charlaBandeja(false);
   $('charla_t').textContent = charla.titulo;
   $('charla_d').textContent = charla.detalle || '';
@@ -2264,7 +2264,7 @@ window.CAIDA = (() => {
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda de a trozos y solo lo que llegó sano. Si la bajada se corta o se queda
 // quieta, sigue sola desde donde iba, y cerrar el juego a la mitad no pierde lo que ya llegó.
-const HUELLAS = {"motor.bin": "f67220c7fc51edb8", "juego.bin": "5a5306ca08f1d733", "encendido.js": "591f3913fc91841e", "figuras.bin": "b3531638cef2070d", "islas.bin": "f00cbcb30008a740", "arenas.bin": "902705d7462ffc2b", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "92e8e805c3cf421c", "musica_isla.bin": "46659d40bffe28bf", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, TROZOS = {"motor.bin": [4169149, "fef79b83e960e22f11ce193a798822da7288283c19fde7e22e4f060128d3ab49"], "juego.bin": [8471704, "d6a752a2c5bef2481c87c32024230a484a333a7b0fc05b34341de583d482cc67cf33e939277e02ecba9ca791cfff57f12419a8938b5073a9515a00e5acfd1361e03bd5a85d446587"], "encendido.js": [247559, "591f3913fc91841e"], "figuras.bin": [5381709, "d3dde4d584e45f0479423430dc4e7d3de15cc1b9ce790b478d34648df3cb1866c1d5819f69ad43a2d4f1e45f031bbfe9"], "islas.bin": [3628507, "fe3c7c6f3db8f65f6fa0003c93fe6813c2ebf350aeea4587ffc3071e6cebbccd"], "arenas.bin": [8326560, "d8099a140bf246d3836b48ae3c767994f35b273516de77ce4f3b6872ff99c29feb5c0505d1d7cf69676cde4f42547e05bfe18acae693160b7f85bec3c40be31e"], "musica_batalla.bin": [980752, "8175417cba8e21f6"], "musica_castillo_del_jefe.bin": [1169408, "f7133253505843b669eef24b64e925cf"], "musica_isla.bin": [2730512, "d9b6b01fed566febf4b897943ccc514101dd8dfacebbb6bd"], "musica_pelea_rey_supremo.bin": [1090560, "7ba1fbcc35ab5002c4a5b3433a08b447"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "f67220c7fc51edb8", "juego.bin": "f27a993d19c8d43f", "encendido.js": "591f3913fc91841e", "figuras.bin": "53e4f14a00458304", "islas.bin": "11e581afc1b38495", "arenas.bin": "c6a2e6cc7f22fc36", "musica_batalla.bin": "8175417cba8e21f6", "musica_castillo_del_jefe.bin": "92e8e805c3cf421c", "musica_isla.bin": "46659d40bffe28bf", "musica_pelea_rey_supremo.bin": "948577c4acdd2277"}, TROZOS = {"motor.bin": [4169149, "fef79b83e960e22f11ce193a798822da7288283c19fde7e22e4f060128d3ab49"], "juego.bin": [8537432, "4ba93381e8e485cd3bcc5f308878be47c4ddf55856305533d4de9e39ccae4ccf90a7daba5f44dd5e9b6148f4aff94443c2b58c222520852e4857286f70cc5719871c876dcd9e7e8a"], "encendido.js": [247559, "591f3913fc91841e"], "figuras.bin": [5880783, "9049f542ca8b1ac1cf03deb0050ca39e1dcfb8da972f3fb49ad7df4e846748003974687d2b3235701b46b3389c02a1d7"], "islas.bin": [3683313, "c1ddba4c7521291302381fa89bc647ed6215488f9d6106e676269ddcf485ef27"], "arenas.bin": [8184590, "fe80cb91492a72e1373407d51e6953d3dd726719e565779a369a4913c12aa6a605e41eef4cde7677970252b0a8b79e560c105863fc91198d8afe5d941e377bc6"], "musica_batalla.bin": [980752, "8175417cba8e21f6"], "musica_castillo_del_jefe.bin": [1169408, "f7133253505843b669eef24b64e925cf"], "musica_isla.bin": [2730512, "d9b6b01fed566febf4b897943ccc514101dd8dfacebbb6bd"], "musica_pelea_rey_supremo.bin": [1090560, "7ba1fbcc35ab5002c4a5b3433a08b447"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const conTope = (p, ms, si) => Promise.race([p, dormir(ms).then(() => si)]); // en algunos iPhone, lo guardado a veces no contesta nunca
