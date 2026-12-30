@@ -195,7 +195,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = 'e02824a1d8', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '82d6ced564', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -2593,7 +2593,7 @@ window.CAIDA = (() => {
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda de a trozos y solo lo que llegó sano. Si la bajada se corta o se queda
 // quieta, sigue sola desde donde iba, y cerrar el juego a la mitad no pierde lo que ya llegó.
-const HUELLAS = {"motor.bin": "db07e87bc19faff6", "juego.bin": "52d7848386cfead9", "encendido.js": "591f3913fc91841e", "figuras.bin": "0394a88e6ab53c97", "islas.bin": "86b8ad4ffbd1ccc4", "arenas.bin": "f78235df3d91e2d2", "musica_batalla.bin": "f14a97ce8665f355", "musica_castillo_del_jefe.bin": "2a83ec7bc2476702", "musica_isla.bin": "a96da8eb74a1af46", "musica_mil.bin": "78f5708adf5c3392", "musica_pelea_rey_supremo.bin": "85dbd851694c4749", "musica_ruta.bin": "9d380fbb854b1e1d"}, TROZOS = {"motor.bin": [4012371, "88c1f091e37a1523ff967f6574eaa4f13b160dbb0b0b31b3830e79ea01429f0d"], "juego.bin": [9508528, "8504199b49fe8833f3492e202d9922d866152a67247b39fd77d75212e0797f9317db9fd0ac82b18b61d68b3ee19e752e8d14815ad74492968729b892f3a696ebbf4c86b694137617c49bd712970977e1"], "encendido.js": [247559, "591f3913fc91841e"], "figuras.bin": [5233724, "eda924901795aa008d9ec67a2e79d31e97a0f680c3d95935f4a6f0f792cd6c4e7ff7973b76d0f5d6"], "islas.bin": [4798990, "1a0177e3deac70f5ae55c7841f686359c571131c0458f1dda104e0fda3dab8f0c9a0817ec70f44c2"], "arenas.bin": [9013687, "67986f80e19707ac44b08a2a6ea4af9d281d59204c59e08228f6b9e75524fb5adb57a04a579ba449617f44005ce07ba3d3896d4ac3494e160ce1f663d8338a28323f08d70fd5fd14"], "musica_batalla.bin": [686560, "f14a97ce8665f355"], "musica_castillo_del_jefe.bin": [818624, "2a83ec7bc2476702"], "musica_isla.bin": [1911440, "eff1090f927f6817f5c02e64756a5686"], "musica_mil.bin": [355384, "78f5708adf5c3392"], "musica_pelea_rey_supremo.bin": [763428, "85dbd851694c4749"], "musica_ruta.bin": [178024, "9d380fbb854b1e1d"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "db07e87bc19faff6", "juego.bin": "11c25b1f90910b19", "encendido.js": "591f3913fc91841e", "figuras.bin": "0394a88e6ab53c97", "islas.bin": "df918150e215fa63", "arenas.bin": "f78235df3d91e2d2", "musica_batalla.bin": "846c2cba3fbe3837", "musica_batalla_final.bin": "4191422f91a5d449", "musica_castillo_del_jefe.bin": "2a83ec7bc2476702", "musica_isla.bin": "a96da8eb74a1af46", "musica_mil.bin": "78f5708adf5c3392", "musica_pelea_rey_supremo.bin": "85dbd851694c4749", "musica_ruta.bin": "9d380fbb854b1e1d"}, TROZOS = {"motor.bin": [4012371, "88c1f091e37a1523ff967f6574eaa4f13b160dbb0b0b31b3830e79ea01429f0d"], "juego.bin": [9557368, "d68c3009deb660edf3492e202d9922d8c59df8ac728c1b6c8c7e53f2ec8445255a0e03874b77da5fb5e1a1598c6753628453497f33e6d4ca5bc2f8554e415275a7aa88f82a27441345e0fc33c4ca11d2"], "encendido.js": [247559, "591f3913fc91841e"], "figuras.bin": [5233724, "eda924901795aa008d9ec67a2e79d31e97a0f680c3d95935f4a6f0f792cd6c4e7ff7973b76d0f5d6"], "islas.bin": [4850042, "108a407b36b8e5dda4e4a03cf8b4b98ca8771b45d9a538def75a8da202483ccfbb0577418bc6eb1a"], "arenas.bin": [9013687, "67986f80e19707ac44b08a2a6ea4af9d281d59204c59e08228f6b9e75524fb5adb57a04a579ba449617f44005ce07ba3d3896d4ac3494e160ce1f663d8338a28323f08d70fd5fd14"], "musica_batalla.bin": [635128, "846c2cba3fbe3837"], "musica_batalla_final.bin": [865560, "4191422f91a5d449"], "musica_castillo_del_jefe.bin": [818624, "2a83ec7bc2476702"], "musica_isla.bin": [1911440, "eff1090f927f6817f5c02e64756a5686"], "musica_mil.bin": [355384, "78f5708adf5c3392"], "musica_pelea_rey_supremo.bin": [763428, "85dbd851694c4749"], "musica_ruta.bin": [178024, "9d380fbb854b1e1d"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const conTope = (p, ms, si) => Promise.race([p, dormir(ms).then(() => si)]); // en algunos iPhone, lo guardado a veces no contesta nunca
@@ -2740,6 +2740,7 @@ for (const p of Object.values(BAJANDO)) p.catch(() => {}); // quien los usa se e
 // juego se traba un instante la música sigue. No se usa <audio>: con uno sonando, Safari baja la página a 30 cuadros.
 const MUSICA = { ctx: null, todo: null, nivel: 0, quiere: '', fuerza: 1, piezas: {}, suena: null, pidio: false, turno: 0, iba: -1, quieta: 0, rota: false, fallas: 0, espera: 0, adelanta: 4, golpe: 0 };
 const PARTE = { isla: 4 }; // desde qué trozo empieza la primera vez: antes de su melodía, la de la isla son 32 segundos casi en silencio
+const COMPAS = { batalla: 0.48 }; // segundos: la que tiene un paso entra justo cuando empieza un compás de la que venía
 const UNION = 0.01; // segundos en que un trozo se funde con el que sigue
 function leerPieza(datos) {
   const n = new Uint32Array(datos.slice(0, 16)), cuantos = n[2], por = new Uint32Array(datos.slice(16, 16 + 8 * cuantos));
@@ -2749,7 +2750,7 @@ function leerPieza(datos) {
     trozos.push({ en, bytes: por[2 * k], dura: por[2 * k + 1] / n[0] });
     en += por[2 * k];
   }
-  return { datos, trozos, borde: n[1] / n[0], k: 0 };
+  return { datos, trozos, borde: n[1] / n[0], k: 0, paso: n[3] }; // los primeros "paso" trozos suenan una sola vez; la vuelta empieza después
 }
 const abrirTrozo = (ctx, pieza, k) => new Promise((si, no) => { // con funciones y no con await: Safari viejo no devuelve promesa
   const q = pieza.trozos[k];
@@ -2781,6 +2782,14 @@ function ponerTrozo(ctx, sale, sonido, pieza, k, cuando) {
   fuente.onended = () => { fuente.disconnect(); g.disconnect(); };
   return cuando + dura;
 }
+const elQueSigue = (p) => p.k + 1 < p.trozos.length ? p.k + 1 : p.paso;
+// El comienzo del próximo compás de lo que suena, desde "ya" en adelante. Cuenta hacia atrás desde donde empieza su siguiente trozo.
+function otroCompas(s, ya) {
+  const c = COMPAS[s && !s.fin && s.cual];
+  if (!c || !(s.hasta > ya)) return 0;
+  const k = s.pieza.k || s.pieza.trozos.length, parte = s.hasta - s.pieza.trozos.slice(0, k).reduce((a, q) => a + q.dura, 0);
+  return parte + Math.ceil((ya - parte) / c) * c;
+}
 async function seguir(s) { // mantiene unos segundos por delante
   if (s.ocupada || s.fin) return;
   s.ocupada = true;
@@ -2791,25 +2800,25 @@ async function seguir(s) { // mantiene unos segundos por delante
       if (s.fin) break;
       if (s.hasta < MUSICA.ctx.currentTime + 0.05) s.hasta = MUSICA.ctx.currentTime + 0.1;
       s.hasta = ponerTrozo(MUSICA.ctx, s.g, sonido, s.pieza, s.pieza.k, s.hasta);
-      s.pieza.k = (s.pieza.k + 1) % s.pieza.trozos.length;
+      s.pieza.k = elQueSigue(s.pieza);
     }
   } catch (e) { // un trozo que no abre: se salta, y el guardia la hace partir de nuevo
     s.fin = true;
     clearInterval(s.reloj);
     s.g.disconnect();
-    s.pieza.k = (s.pieza.k + 1) % s.pieza.trozos.length;
+    s.pieza.k = elQueSigue(s.pieza);
   }
   s.ocupada = false;
 }
-function apagar(s, en) {
+function apagar(s, en, desde = 0) { // "desde": cuándo empieza a bajar, si no es ya
   if (!s || s.fin) return;
-  const ahora = MUSICA.ctx.currentTime;
+  const ahora = Math.max(MUSICA.ctx.currentTime, desde), espera = ahora - MUSICA.ctx.currentTime;
   s.fin = true;
   clearInterval(s.reloj);
   s.g.gain.cancelScheduledValues(ahora);
   s.g.gain.setValueAtTime(s.g.gain.value, ahora);
   s.g.gain.linearRampToValueAtTime(0, ahora + en);
-  setTimeout(() => s.g.disconnect(), en * 1000 + 200);
+  setTimeout(() => s.g.disconnect(), (espera + en) * 1000 + 200);
 }
 function traerPieza(cual) {
   if (!MUSICA.piezas[cual]) {
@@ -2836,14 +2845,26 @@ async function ponerMusica() {
   if (m.ctx.state !== 'running') m.ctx.resume().catch(() => {});
   let pieza;
   try { pieza = await traerPieza(cual); } catch (e) { return; } // lo reintenta el guardia
+  const conPaso = pieza.paso > 0 && m.ultima !== cual; // viene de otra: se oye su paso
+  if (conPaso && !(pieza.antes && pieza.antes[0])) { // sin su comienzo abierto no podría entrar a tiempo
+    pieza.antes = null;
+    await abrirAntes(pieza, 1);
+  }
   if (turno !== m.turno || m.quiere !== cual || !m.ctx) return; // cambió mientras bajaba. Hasta aquí sigue la de antes: así no queda un silencio entre las dos
-  apagar(m.suena, 1.5);
-  const ahora = m.ctx.currentTime, falta = (m.golpe - performance.now()) / 1000, golpe = falta > 0.1 && ahora + falta; // en la carga, entra justo con el mordisco
+  const ahora = m.ctx.currentTime, falta = (m.golpe - performance.now()) / 1000;
+  let golpe = falta > 0.1 && ahora + falta, sube = 0.15; // en la carga, entra justo con el mordisco
+  if (conPaso) { // entra en seco, en el compás
+    pieza.k = 0;
+    golpe = otroCompas(m.suena, ahora + 0.3) || ahora + 0.3;
+    sube = 0.05;
+    apagar(m.suena, 0.25, golpe - 0.05);
+  } else apagar(m.suena, 1.5);
+  m.ultima = cual;
   const s = { cual, pieza, g: m.ctx.createGain(), hasta: golpe || ahora + 0.3, fin: false, ocupada: false };
   s.g.connect(m.todo);
   s.g.gain.setValueAtTime(0, ahora);
   if (golpe) s.g.gain.setValueAtTime(0, golpe);
-  s.g.gain.linearRampToValueAtTime(1, golpe ? golpe + 0.15 : ahora + 1.3);
+  s.g.gain.linearRampToValueAtTime(1, golpe ? golpe + sube : ahora + 1.3);
   m.golpe = 0;
   s.reloj = setInterval(() => seguir(s), 1000);
   m.suena = s;
