@@ -19,12 +19,22 @@
 <link rel="apple-touch-icon" href="icono_180.png?v=e61f0ebc">
 <link rel="icon" type="image/png" href="icono_192.png?v=e61f0ebc">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+// Desde el iOS 26, a lo que se abre desde el ícono el sistema le difumina una franja debajo de la hora, encima de lo que
+// haya: ahí van el nombre y las monedas. La página no puede apagarla (WebKit solo la quita si el teléfono le reserva esa
+// franja, y a un ícono ya puesto no se la reserva), así que en esos teléfonos todo empieza un poco más abajo.
+// El sistema no dice su número de verdad: se reconoce por dos cosas que aparecieron con ese Safari.
+if (navigator.standalone === true && window.CSS && CSS.supports('anchor-name: --a') && CSS.supports('animation-timeline: scroll()')) document.documentElement.classList.add('vidrio');
+</script>
 <style>
   :root { color-scheme: dark; --sup: env(safe-area-inset-top, 0px); --inf: env(safe-area-inset-bottom, 0px); }
+  html.vidrio { --sup: calc(env(safe-area-inset-top, 0px) + min(28px, env(safe-area-inset-top, 0px))); }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0820; color: #fff4dc; overscroll-behavior: none; }
   body { font-family: ui-rounded, "Nunito", "Segoe UI", system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   /* El motor le pone top: 0 al lienzo; aquí se corre para no quedar debajo de la hora y la batería. */
   canvas { position: fixed; left: 0; top: var(--arriba, var(--sup)) !important; display: block; touch-action: none; outline: none; -webkit-tap-highlight-color: transparent; }
+  /* Franja lisa detrás de la hora, de lado a lado y con el color de la página: donde el iPhone sí la mira, pinta de ese color en vez de difuminar. */
+  #franja { position: fixed; left: 0; right: 0; top: 0; height: var(--arriba, var(--sup)); background: inherit; }
   #pie { position: fixed; left: 0; bottom: 0; width: 1px; height: var(--inf); visibility: hidden; pointer-events: none; }
   #hueco { position: fixed; left: 0; right: 0; top: var(--sup); bottom: var(--inf); visibility: hidden; pointer-events: none; }
   button { font: inherit; font-size: 19px; font-weight: 700; color: #17353a; background: #ffd23f; border: 0; border-radius: 16px; padding: 14px 28px; }
@@ -185,7 +195,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = 'eba361a5f6', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '4cc4971fb0', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -206,7 +216,7 @@ if (PEDIDA) {
 </script>
 </head>
 <body>
-<div id="hueco"></div><div id="pie"></div>
+<div id="franja"></div><div id="hueco"></div><div id="pie"></div>
 <canvas id="juego" tabindex="0">Este juego necesita un navegador más nuevo.</canvas>
 <!-- La pantalla de carga: JohnnyGrinder420 junta los dos bandos de la magia y su aura crece con lo que va cargado.
      Todo lo que se mueve cambia solo su posición o su transparencia: de eso se encarga la tarjeta de video, así que
@@ -260,7 +270,7 @@ if (PEDIDA) {
   .destello { left: 0; top: 0; width: 12.5%; height: 12.5%; transform: scale(8); transform-origin: 0 0; background: linear-gradient(#ffe9b8 45%, #ffe9b800 70%); opacity: 0; }
   #carga.va .destello { animation: destello 4.8s linear infinite; }
   .brasa { width: 7px; height: 7px; border-radius: 2px; opacity: 0; animation: sube var(--d) linear var(--e) infinite; }
-  .lema { left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 20px); text-align: center; font-size: min(21px, 5.5vw); line-height: 1.3; color: #fff8e0; text-shadow: 0 0 2px #240726, 0 0 8px #240726, 0 0 18px #240726, 0 2px 1px #240726; }
+  .lema { left: 12px; right: 12px; top: calc(var(--sup) + 20px); text-align: center; font-size: min(21px, 5.5vw); line-height: 1.3; color: #fff8e0; text-shadow: 0 0 2px #240726, 0 0 8px #240726, 0 0 18px #240726, 0 2px 1px #240726; }
   .lema b { display: block; font-weight: 700; opacity: 0; animation: nace 2.9s ease-out forwards; }
   .lema b + b { color: #ffe27a; animation-duration: 4s; animation-name: nace2; } /* sin demoras: Safari no empieza una animación demorada si el teléfono está ocupado */
   .pie { left: 0; right: 0; bottom: 0; top: calc(var(--cy) + 68 * var(--u)); text-align: center; color: #fff4dc; }
@@ -2443,7 +2453,7 @@ window.CAIDA = (() => {
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda de a trozos y solo lo que llegó sano. Si la bajada se corta o se queda
 // quieta, sigue sola desde donde iba, y cerrar el juego a la mitad no pierde lo que ya llegó.
-const HUELLAS = {"motor.bin": "db07e87bc19faff6", "juego.bin": "04c8afcb7502852e", "encendido.js": "591f3913fc91841e", "figuras.bin": "0394a88e6ab53c97", "islas.bin": "9c623ccb800c583a", "arenas.bin": "f78235df3d91e2d2", "musica_batalla.bin": "f14a97ce8665f355", "musica_castillo_del_jefe.bin": "2a83ec7bc2476702", "musica_isla.bin": "a96da8eb74a1af46", "musica_mil.bin": "78f5708adf5c3392", "musica_pelea_rey_supremo.bin": "85dbd851694c4749", "musica_ruta.bin": "9d380fbb854b1e1d"}, TROZOS = {"motor.bin": [4012371, "88c1f091e37a1523ff967f6574eaa4f13b160dbb0b0b31b3830e79ea01429f0d"], "juego.bin": [9253096, "3ed1d03f3806eb82f3492e202d9922d82bd06a9b68c05a60817d920e857d88a51848cc0d0288f94fefbc68c0fcc7d307ab72d29e1b05956506262468631e4ad2a5b75eca2ffc50bd"], "encendido.js": [247559, "591f3913fc91841e"], "figuras.bin": [5233724, "eda924901795aa008d9ec67a2e79d31e97a0f680c3d95935f4a6f0f792cd6c4e7ff7973b76d0f5d6"], "islas.bin": [4748718, "9ef16bdce6b65f71d2695cfee2ffcfec3e2c6e10b52f3cd4e5870b6a1914fcfdfb80bc7b92fa0434"], "arenas.bin": [9013687, "67986f80e19707ac44b08a2a6ea4af9d281d59204c59e08228f6b9e75524fb5adb57a04a579ba449617f44005ce07ba3d3896d4ac3494e160ce1f663d8338a28323f08d70fd5fd14"], "musica_batalla.bin": [686560, "f14a97ce8665f355"], "musica_castillo_del_jefe.bin": [818624, "2a83ec7bc2476702"], "musica_isla.bin": [1911440, "eff1090f927f6817f5c02e64756a5686"], "musica_mil.bin": [355384, "78f5708adf5c3392"], "musica_pelea_rey_supremo.bin": [763428, "85dbd851694c4749"], "musica_ruta.bin": [178024, "9d380fbb854b1e1d"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "db07e87bc19faff6", "juego.bin": "aae8b2963257e4d3", "encendido.js": "591f3913fc91841e", "figuras.bin": "0394a88e6ab53c97", "islas.bin": "9c623ccb800c583a", "arenas.bin": "f78235df3d91e2d2", "musica_batalla.bin": "f14a97ce8665f355", "musica_castillo_del_jefe.bin": "2a83ec7bc2476702", "musica_isla.bin": "a96da8eb74a1af46", "musica_mil.bin": "78f5708adf5c3392", "musica_pelea_rey_supremo.bin": "85dbd851694c4749", "musica_ruta.bin": "9d380fbb854b1e1d"}, TROZOS = {"motor.bin": [4012371, "88c1f091e37a1523ff967f6574eaa4f13b160dbb0b0b31b3830e79ea01429f0d"], "juego.bin": [9268960, "cd571334a43db8c6f3492e202d9922d8b419107e94590c7bfa287de247dca447aacd9353ca5ce1265bc3967556207249b9499985980b78daf943adf467ed68612ef77fc149a0bcd2"], "encendido.js": [247559, "591f3913fc91841e"], "figuras.bin": [5233724, "eda924901795aa008d9ec67a2e79d31e97a0f680c3d95935f4a6f0f792cd6c4e7ff7973b76d0f5d6"], "islas.bin": [4748718, "9ef16bdce6b65f71d2695cfee2ffcfec3e2c6e10b52f3cd4e5870b6a1914fcfdfb80bc7b92fa0434"], "arenas.bin": [9013687, "67986f80e19707ac44b08a2a6ea4af9d281d59204c59e08228f6b9e75524fb5adb57a04a579ba449617f44005ce07ba3d3896d4ac3494e160ce1f663d8338a28323f08d70fd5fd14"], "musica_batalla.bin": [686560, "f14a97ce8665f355"], "musica_castillo_del_jefe.bin": [818624, "2a83ec7bc2476702"], "musica_isla.bin": [1911440, "eff1090f927f6817f5c02e64756a5686"], "musica_mil.bin": [355384, "78f5708adf5c3392"], "musica_pelea_rey_supremo.bin": [763428, "85dbd851694c4749"], "musica_ruta.bin": [178024, "9d380fbb854b1e1d"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const conTope = (p, ms, si) => Promise.race([p, dormir(ms).then(() => si)]); // en algunos iPhone, lo guardado a veces no contesta nunca
