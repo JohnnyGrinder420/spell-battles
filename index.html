@@ -201,7 +201,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = 'f282af3fb5', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '9b7f28f844', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -383,7 +383,7 @@ if (PEDIDA) {
   #carga .invita svg { position: static; width: 40px; height: 44px; overflow: visible; animation: toca .8s ease-in-out infinite alternate; }
   .marca { text-align: center; left: 0; right: 0; top: calc(43 * var(--u) + 36px); opacity: 0; transition: opacity .2s; }
   .marca b { display: block; padding: 0 10px; text-wrap: balance; font-size: 25px; line-height: 1.15; font-weight: 800; color: #ffe27a; text-shadow: 0 2px 0 #3a0d3f; }
-  .baja { left: 0; right: 0; top: calc(43 * var(--u) + 90px); font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .3s; font-variant-numeric: tabular-nums; }
+  .megas { left: 0; right: 0; top: calc(43 * var(--u) + 90px); font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .3s; font-variant-numeric: tabular-nums; }
   /* Si algo no avanza: qué pasa, un botón y, chiquito, dónde se quedó */
   #carga .aviso { left: 14px; right: 14px; bottom: calc(var(--inf) + 12px); padding: 14px 16px 10px; border-radius: 20px; border: 2px solid #ffdf8a; background: #1a1140; color: #fff4dc; text-align: center; font-size: 16px; line-height: 1.3; font-weight: 600; z-index: 3; }
   #carga .aviso button { margin: 10px 0 6px; padding: 10px 26px; }
@@ -465,7 +465,7 @@ if (PEDIDA) {
     <div class="consejos" id="consejos"></div>
     <div class="invita" id="invita"><svg viewBox="0 0 40 44" aria-hidden="true"><circle cx="15" cy="10" r="9" fill="none" stroke="#fff" stroke-width="2.5" opacity=".7"/><path d="M11 10a4 4 0 0 1 8 0v11l9 2.500q6 2 5 8l-1.500 7q-1 5-6 5H18q-4 0-6-3L5 30q-2-4 1-5t5 2z" fill="#fff6e0" stroke="#3a1636" stroke-width="2.500" stroke-linejoin="round"/></svg><span></span></div>
     <div class="marca" id="marca"><b></b><span></span></div>
-    <div class="baja" id="baja"></div>
+    <div class="megas" id="baja"></div>
     <button id="entra" hidden></button>
     <div class="falla" id="texto" hidden></div>
     <button id="otra" hidden></button>
