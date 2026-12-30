@@ -35,6 +35,9 @@ if (navigator.standalone === true && window.CSS && CSS.supports('anchor-name: --
   canvas { position: fixed; left: 0; top: var(--arriba, var(--sup)) !important; display: block; touch-action: none; outline: none; -webkit-tap-highlight-color: transparent; }
   /* Franja lisa detrás de la hora, de lado a lado y con el color de la página: donde el iPhone sí la mira, pinta de ese color en vez de difuminar. */
   #franja { position: fixed; left: 0; right: 0; top: 0; height: var(--arriba, var(--sup)); background: inherit; }
+  /* Lo que queda arriba y abajo del juego sigue los colores de su orilla (orillas(), más abajo) */
+  #zocalo { position: fixed; left: 0; right: 0; bottom: 0; height: var(--inf); background: inherit; pointer-events: none; }
+  #franja canvas, #zocalo canvas { position: absolute; left: 0; top: 0 !important; width: 100%; height: 100%; }
   #pie { position: fixed; left: 0; bottom: 0; width: 1px; height: var(--inf); visibility: hidden; pointer-events: none; }
   #hueco { position: fixed; left: 0; right: 0; top: var(--sup); bottom: var(--inf); visibility: hidden; pointer-events: none; }
   button { font: inherit; font-size: 19px; font-weight: 700; color: #17353a; background: #ffd23f; border: 0; border-radius: 16px; padding: 14px 28px; }
@@ -201,7 +204,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '1a4d1a7c35', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = 'c289b70b0b', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -243,7 +246,7 @@ if (PEDIDA) {
 </script>
 </head>
 <body>
-<div id="franja"></div><div id="hueco"></div><div id="pie"></div>
+<div id="franja"></div><div id="zocalo"></div><div id="hueco"></div><div id="pie"></div>
 <canvas id="juego" tabindex="0">Este juego necesita un navegador más nuevo.</canvas>
 <!-- La pantalla de carga: JohnnyGrinder420 junta los dos bandos de la magia y su aura crece con lo que va cargado.
      Todo lo que se mueve cambia solo su posición o su transparencia: de eso se encarga la tarjeta de video, así que
@@ -1462,6 +1465,84 @@ function asentar(nueva) {
   return medida;
 }
 const anchoLibre = () => medir()[0], altoLibre = () => medir()[1];
+// El juego no se mete bajo la hora ni bajo la raya de abajo del iPhone. Para que ahí no quede una franja de otro color, se copia
+// la orilla del juego, muy achicada, y esos espacios la continúan. La copia la hace la tarjeta de video y se lee unos cuadros
+// después, cuando ya está: preguntar antes frenaría el juego. Si algo falla, queda el color liso de siempre.
+(function orillas() {
+  const A = 48, F = 4, CADA = 4, CALMA = 16, ESPERA = 3, franja = $('franja'), zocalo = $('zocalo'), juego = $('juego');
+  let n = 0, gl = null, copia = null, paquete = null, pedida = 0, roto = false, colores = null, sigue = 0, cada = CADA, minimo = CADA, veces = 0, costo = 0;
+  const datos = new Uint8Array(A * F * 2 * 4), tela = (en) => { const t = document.createElement('canvas'); t.width = A; t.height = 8; t.setAttribute('aria-hidden', 'true'); en.append(t); return t.getContext('2d'); };
+  Object.defineProperty(window, 'cuadrosDibujados', { get: () => n, set: (v) => { n = v; if (!roto && empezo) try { mira(); } catch (e) { apaga(e); } } }); // el motor lo suma al terminar cada cuadro
+  function apaga(e) { roto = true; console.log('orillas: ' + (e && e.message || e)); for (const x of [franja, zocalo]) { x.replaceChildren(); x.style.backgroundColor = ''; } }
+  function mira() {
+    if (pedida && n - pedida >= ESPERA) { pedida = 0; lee(); }
+    if (pedida || n < sigue || document.hidden) return;
+    const r = juego.getBoundingClientRect(), abajo = Math.max(0, Math.max(innerHeight, iPhoneInstalado ? largo() / zoom : 0) - r.bottom);
+    if (r.top < 1 && abajo < 1) return; // el juego ya llena la pantalla
+    if (abajo >= 1) { const alto = Math.ceil(abajo) + 1 + 'px', donde = Math.floor(r.bottom) + 'px'; if (zocalo.style.top !== donde || zocalo.style.height !== alto) Object.assign(zocalo.style, { top: donde, bottom: 'auto', height: alto }); }
+    if (!gl) empieza();
+    if (gl.isContextLost()) return;
+    const a = gl.drawingBufferWidth, h = gl.drawingBufferHeight, alto = Math.max(F, Math.round(h * .006));
+    const lee0 = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), pone0 = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING), paq0 = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING), corta = gl.getParameter(gl.SCISSOR_TEST);
+    if (corta) gl.disable(gl.SCISSOR_TEST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, copia);
+    gl.blitFramebuffer(0, 0, a, alto, 0, 0, A, F, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+    gl.blitFramebuffer(0, h - alto, a, h, 0, F, A, 2 * F, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, copia);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, paquete);
+    gl.readPixels(0, 0, A, 2 * F, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, paq0);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, lee0);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, pone0);
+    if (corta) gl.enable(gl.SCISSOR_TEST);
+    if (!colores) { const e = gl.getError(); if (e) return apaga('el dibujo no se deja copiar, ' + e); colores = [tela(franja), tela(zocalo)]; }
+    pedida = n; sigue = n + cada;
+  }
+  function empieza() {
+    gl = juego.getContext('webgl2');
+    const p = gl.getParameter(gl.FRAMEBUFFER_BINDING), q = gl.getParameter(gl.RENDERBUFFER_BINDING), b = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING), r = gl.createRenderbuffer();
+    gl.getError();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, r);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, A, 2 * F);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, copia = gl.createFramebuffer());
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, r);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, paquete = gl.createBuffer());
+    gl.bufferData(gl.PIXEL_PACK_BUFFER, datos.length, gl.STREAM_READ);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, q);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, p);
+  }
+  function lee() {
+    if (gl.isContextLost()) return;
+    const t0 = performance.now(), b = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, paquete);
+    gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, datos);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b);
+    const cambio = [pinta(franja, colores[0], F, true), pinta(zocalo, colores[1], 0, false)].some(Boolean);
+    // Con la orilla quieta se mira de a menos. Y si en este teléfono leerla cuesta, también: primero el juego.
+    costo += performance.now() - t0;
+    if (++veces === 24) { const ms = costo / veces; if (ms > 8) return apaga('leer cuesta ' + ms.toFixed(1) + ' ms'); minimo = ms > 2 ? CALMA : CADA; veces = costo = 0; }
+    cada = cambio ? minimo : Math.min(CALMA, cada + 2);
+  }
+  const antes = new Map();
+  function pinta(en, t, fila, arriba) {
+    const c = new Float32Array(A * 3), s = new Float32Array(A * 3), todo = [0, 0, 0];
+    for (let x = 0; x < A; x++) for (let k = 0; k < 3; k++) { for (let y = 0; y < F; y++) c[3 * x + k] += datos[4 * ((fila + y) * A + x) + k] / F; todo[k] += c[3 * x + k] / A; }
+    // Se difumina a lo ancho: así un botón o una letra que toque la orilla no deja una raya.
+    for (let x = 0; x < A; x++) for (let k = 0; k < 3; k++) { let suma = 0, peso = 0; for (let d = -5; d <= 5; d++) { const q = Math.max(0, Math.min(A - 1, x + d)), p = 6 - Math.abs(d); suma += p * c[3 * q + k]; peso += p; } s[3 * x + k] = suma / peso; }
+    const va = antes.get(en);
+    if (va && s.every((v, i) => Math.abs(v - va[i]) < 1.5)) return false; // no cambió: nada que pintar
+    antes.set(en, s);
+    const im = t.createImageData(A, 8), luz = (.3 * todo[0] + .59 * todo[1] + .11 * todo[2]) / 255;
+    const lejos = arriba ? Math.min(.8, .42 / Math.max(.01, luz)) : .8; // hacia afuera se oscurece: la hora y la batería son blancas
+    for (let y = 0; y < 8; y++) for (let x = 0; x < A; x++) { const f = 1 + (lejos - 1) * (arriba ? 7 - y : y) / 7, i = 4 * (y * A + x); for (let k = 0; k < 3; k++) im.data[i + k] = s[3 * x + k] * f; im.data[i + 3] = 255; }
+    t.putImageData(im, 0, 0);
+    const liso = todo.map((v) => Math.round(v * lejos)), era = en.liso; // el color que toma el sistema donde mira el de la página
+    if (!era || (performance.now() - en.cuando > 1000 && liso.some((v, i) => Math.abs(v - era[i]) > 10))) { en.liso = liso; en.cuando = performance.now(); en.style.backgroundColor = `rgb(${liso})`; }
+    return true;
+  }
+})();
 // Para mirar en un teléfono ajeno qué está informando.
 const medidas = () => [`pantalla ${screen.width}x${screen.height}${zoom === 1 ? '' : ' al ' + Math.round(100 * zoom) + ' %'}`, `página ${innerWidth}x${innerHeight}, ${document.documentElement.clientHeight}`,
   `hueco ${$('hueco').offsetTop}+${$('hueco').offsetHeight}+${$('pie').offsetHeight}`, `juego ${$('juego').style.width} ${$('juego').style.height}`, iPhoneInstalado ? 'ícono' : 'navegador', VERSION, typeof tardo === 'undefined' ? '' : 'abrió: ' + tardo.join(', ') + ' s', ...(MUSICA.cuenta ? ['música: ' + MUSICA.cuenta] : [])].join(' · ');
@@ -3126,7 +3207,9 @@ function mordisco(en) {
     await cargaArranca(); // Carlita despega, y recién con eso en pantalla el motor ocupa el teléfono
     await motor.start({ args: ['--main-pack', 'juego.pck'] });
     cargaEtapa('dibujos');
-    setTimeout(cargaLista, 40000); // la quita el juego cuando está listo; esto es por si no avisara
+    // La portada la quita solo el juego, cuando el inicio ya está dibujado. Aquí había un tope de 40 segundos que la quitaba igual:
+    // al salir a otra app a mitad de la carga el juego se detiene pero ese reloj no, y al volver se veía lo que hay detrás.
+    // Si el juego no avanza más, sale el aviso con "Intentar otra vez" (carga.html).
   } catch (e) {
     console.error(e);
     fallo(tx('No se pudo cargar el juego. Revisa tu conexión y prueba otra vez.'));
