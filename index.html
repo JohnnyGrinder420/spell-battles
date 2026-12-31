@@ -208,7 +208,7 @@ function traducir(raiz) {
 
 // Al abrir se pregunta cuál es la última versión publicada. Si esta página es de antes (los navegadores la guardan
 // unos minutos), se cambia por la nueva. Lo guardado no se toca: monedas y perfil no dependen de la página.
-const VERSION = '2a6334638e', PEDIDA = new URLSearchParams(location.search).get('v') || '';
+const VERSION = '47694821ae', PEDIDA = new URLSearchParams(location.search).get('v') || '';
 async function versionNueva() {
   try {
     const r = await fetch('version.txt?' + Date.now(), { cache: 'no-store' });
@@ -368,8 +368,6 @@ if (PEDIDA) {
   #carga .fuegos svg { width: calc(20 * var(--u)); height: calc(11 * var(--u)); left: calc(-17 * var(--u)); top: calc(19 * var(--u)); overflow: visible; animation: llamea .3s linear infinite; }
   #carga .fuegos svg + svg { animation-delay: -.1s; } #carga .fuegos svg + svg + svg { animation-delay: -.2s; }
   .estela { width: calc(1.7 * var(--u)); height: calc(1.7 * var(--u)); border-radius: 30%; left: calc(-6 * var(--u)); top: calc(24 * var(--u)); opacity: 0; animation: estela var(--d) linear var(--e) infinite; }
-  .tesoro { width: calc(8 * var(--u)); height: calc(8 * var(--u)); animation: tesoro var(--d) ease-in-out var(--e) infinite alternate; }
-  #carga .tesoro svg { inset: 0; width: 100%; height: 100%; overflow: visible; }
   /* Mientras se juega, lo que más cuesta dibujar descansa: el teléfono es para la carrera */
   .jugando .trazos, .jugando .grieta, .jugando .arcos, .jugando .destello, .jugando .brillo { display: none; }
   .cosa { left: 0; bottom: 0; width: 0; height: 0; will-change: transform; }
@@ -415,7 +413,6 @@ if (PEDIDA) {
   @keyframes vaga { from { transform: translateX(calc(-5 * var(--u))); } to { transform: translateX(calc(6 * var(--u))); } }
   @keyframes mece { from { transform: translateY(calc(1.5 * var(--u))) rotate(4deg); } to { transform: translateY(calc(-1.7 * var(--u))) rotate(-6deg); } }
   @keyframes estela { 0% { opacity: 0; transform: none; } 10% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-46 * var(--u)), var(--y)) rotate(-260deg) scale(.3); } }
-  @keyframes tesoro { from { transform: translateY(calc(2 * var(--u))) rotate(-16deg); } to { transform: translateY(calc(-2.4 * var(--u))) rotate(18deg); } }
   @keyframes cuelga { 0% { transform: translateY(-78vh) rotate(9deg); } 48% { transform: translateY(3vh) rotate(-5deg); } 70% { transform: translateY(-1vh) rotate(3deg); } 100% { transform: none; } }
   @keyframes vaiven { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
   @keyframes acecha_a { from { transform: translateY(-35vh) scale(1.08); } to { transform: translateY(-30vh) scale(1.03); } }
@@ -433,7 +430,7 @@ if (PEDIDA) {
   @keyframes toca { from { transform: translateY(-5px) rotate(-8deg); } to { transform: translateY(3px) scale(.92) rotate(-8deg); } }
   @keyframes titila { to { transform: scale(.72); opacity: .7; } }
   @keyframes consejo { 0% { opacity: 0; transform: translateY(8px); } 2%, 11.5% { opacity: 1; transform: none; } 13.5%, 100% { opacity: 0; transform: translateY(-8px); } }
-  @media (prefers-reduced-motion: reduce) { .rayos, .brasa, #carga.va .destello, #carga.va .onda, #carga.va .luz, .va .figura > div, .perrita div, .vuela .nave, .vaga, .mece, #carga .fuegos svg, .estela, .tesoro, #carga.va .brillo i, .johnny i, .piedra, .trazos div, .arcos svg, .va .entero, .chispa i { animation: none; } #carga .estreno { display: none; } .aura svg:first-child { animation: none; opacity: 1; } .aura svg + svg { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .rayos, .brasa, #carga.va .destello, #carga.va .onda, #carga.va .luz, .va .figura > div, .perrita div, .vuela .nave, .vaga, .mece, #carga .fuegos svg, .estela, #carga.va .brillo i, .johnny i, .piedra, .trazos div, .arcos svg, .va .entero, .chispa i { animation: none; } #carga .estreno { display: none; } .aura svg:first-child { animation: none; opacity: 1; } .aura svg + svg { animation: none; } }
 </style>
 <div id="carga" role="status">
   <div class="lado fuego"></div><div class="lado agua"></div>
@@ -527,6 +524,20 @@ function barraSola() {
   creciendo = document.getElementById('avance').animate([{ ...en(0), offset: 0 }, { ...en(.5), offset: .14 }, { ...en(.84), offset: .33 }, { ...en(.94), offset: .6 }, { ...en(.98), offset: 1 }], { duration: 3 * tarda, fill: 'forwards' });
   document.getElementById('cuanto').style.opacity = 0;
   encendio = performance.now();
+  avisaSiTarda(Math.max(45000, 2 * tarda));
+}
+// Con el motor arrancando la página no corre: un reloj de aquí no alcanzaría a avisar nunca. Por eso el aviso ya va puesto,
+// transparente, con una animación que lo destapa sola al rato. A quien se le cerró dos veces seguidas mientras abría se le
+// dice de una lo que pasa: le falta memoria (caida.js).
+let avisoDesde = 0;
+function avisaSiTarda(en) {
+  const aviso = document.getElementById('aviso');
+  aviso.firstChild.textContent = CAIDA.abriendo ? tx('A tu teléfono le falta memoria. Cierra otras apps y vuelve a abrir el juego. Lo que ganaste sigue guardado.') : tx('Está tardando más de lo normal en abrir.');
+  aviso.hidden = false;
+  avisoDesde = encendio;
+  if (CAIDA.abriendo) return;
+  avisoDesde += en;
+  aviso.animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: .99 }, { opacity: 1, offset: 1 }], { duration: en, fill: 'both' });
 }
 function cargaAvance(k) { avance(0.76 + 0.24 * k); }
 // Si la tarjeta de video ya terminó lo que el juego le pidió hasta la primera vez que se pregunta (lo llama vista/calentar.gd).
@@ -555,7 +566,7 @@ function cargaLista() {
   document.getElementById('aviso').hidden = true;
   document.getElementById('baja').style.opacity = 0;
   CAIDA.en('el inicio'); // abrió bien (caida.js)
-  if (!cargaSigue()) cargaSale();
+  cargaSale();
 }
 function cargaSale() {
   const c = document.getElementById('carga');
@@ -582,21 +593,24 @@ function cargaEtapa(cual) { etapa = cual; paso = 0; tardo.push(cual + ' ' + (per
   const aviso = document.getElementById('aviso'), baja = document.getElementById('baja'), nacio = Date.now();
   const megas = (x, d) => new Intl.NumberFormat(IDIOMA.replace('_', '-'), { maximumFractionDigits: d, minimumFractionDigits: d }).format(x / 1e6);
   aviso.querySelector('button').textContent = tx('Intentar otra vez');
-  aviso.querySelector('button').addEventListener('click', () => location.reload());
+  aviso.querySelector('button').addEventListener('click', (e) => { if (!encendio || e.timeStamp >= avisoDesde) location.reload(); }); // transparente todavía no cuenta
   let antes = '', miradas = 0;
   const reloj = setInterval(() => {
     if (empezo || !document.getElementById('carga') || !document.getElementById('texto').hidden) { clearInterval(reloj); aviso.hidden = true; return; }
-    if (document.hidden) return;
+    if (document.hidden || window.enCarrera) return; // nadie espera: está jugando con Carlita
     const b = typeof BAJADA === 'undefined' ? null : BAJADA, van = b ? b.van() : 0, bajando = !b || van < PESAN, ahora = van + ' ' + vaCarga + etapa;
     paso = ahora === antes ? paso + 1 : 0;
     antes = ahora;
     const quieto = bajando && paso > 5;
     baja.textContent = !b || !bajando ? '' : quieto ? tx('Se cortó la conexión. Sigo probando…') : tx('{1} de {2} MB', megas(van, 1), megas(PESAN, 0));
     baja.style.opacity = bajando && !encendio && ++miradas > 3 ? 1 : 0;
-    if (paso > (bajando ? 15 : 25)) aviso.hidden = false;
+    if (encendio) { // ya va puesto (avisaSiTarda); si de verdad no avanza, sale antes
+      if (paso > 25 && performance.now() < avisoDesde) { avisoDesde = performance.now(); aviso.getAnimations().forEach((x) => x.finish()); }
+      if (performance.now() < avisoDesde) return;
+    } else if (paso > (bajando ? 15 : 25)) aviso.hidden = false;
     else if (paso < 1) aviso.hidden = true;
     if (aviso.hidden) return;
-    aviso.firstChild.textContent = bajando ? tx('No está llegando nada de internet. Sigo probando solo, y lo que ya bajó queda guardado aunque cierres el juego.') : tx('Está tardando más de lo normal en abrir.');
+    if (!encendio) aviso.firstChild.textContent = bajando ? tx('No está llegando nada de internet. Sigo probando solo, y lo que ya bajó queda guardado aunque cierres el juego.') : tx('Está tardando más de lo normal en abrir.');
     aviso.querySelector('small').textContent = [etapa, b ? PRIMERO.map((q) => q.slice(0, 5) + ' ' + (b.archivos[q] ? megas(b.archivos[q].van, 1) + '/' + megas(b.archivos[q].de, 1) : '-')).join(' · ') : '-', 'cortes ' + (b ? b.cortes + ' ' + b.porque : '-'),
       navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'ícono' : 'navegador', Math.round((Date.now() - nacio) / 1000) + ' s', VERSION].join(' · ');
   }, 1000);
@@ -711,7 +725,8 @@ function cargaEtapa(cual) { etapa = cual; paso = 0; tardo.push(cual + ' ' + (per
   // Mientras baja el juego, el teléfono sí lee los toques, y ahí se juega: cada toque la hace saltar. Atrapar suma, y dejar
   // pasar uno corta la cuenta: el récord es la mejor racha sin fallar. Cada tres atrapados todo va más rápido y hay que
   // saltar más justo; después también llegan bajitos (esos se atrapan corriendo, sin saltar) y a destiempo. Al fallar se vuelve al paso del comienzo.
-  // Mientras el motor arranca, el teléfono no lee ningún toque: entonces ella vuela, y se avisa. ---
+  // A quien está jugando no se le interrumpe: el motor espera a que termine (terminaLaCarrera). Mientras el motor arranca, el
+  // teléfono no lee ningún toque: entonces ella vuela, sin nada que atrapar ni cuenta a la vista, para que no parezca un juego. ---
   const colores = ['#ff8b2b', '#5fcaf7', '#ffd23f', '#d9a8ff'];
   const marca = document.getElementById('marca'), consejos = document.getElementById('consejos'), invita = document.getElementById('invita'), pista = document.getElementById('pista'), late = document.getElementById('late');
   const piezas = (clase, cuantas) => Array.from({ length: cuantas }, () => { const x = document.createElement('div'); x.className = clase; c.append(x); return x; });
@@ -724,7 +739,7 @@ function cargaEtapa(cual) { etapa = cual; paso = 0; tardo.push(cual + ' ' + (per
   pista.innerHTML = BRISAS.map((q) => `<div class="soplo" style="bottom:calc(${q[0]} * var(--u))"></div>`).join('')
     + '<div class="polvo"></div><div class="polvo b"></div><div class="perrita"><div class="corre">' + '<div class="cuadro"></div>'.repeat(12) + '</div><div class="cuadro"></div></div>'
     + `<div class="cosa"><svg viewBox="0 0 100 100">${HUESO}</svg><svg viewBox="0 0 100 100">${PELOTA}</svg></div>`.repeat(3)
-    + '<div class="vuelo">' + BRISAS.map((q) => `<div class="brisa" style="bottom:calc(${q[0]} * var(--u));--d:${q[1]}s;--e:-${q[2]}s"></div>`).join('') + [[-38, 15, HUESO, 1.5, .4], [-31, 3, PELOTA, 1.9, 1.1], [27, 17, PELOTA, 1.7, .2], [32, 5, HUESO, 2.1, .9]].map((q) => `<div class="tesoro" style="left:calc(50% + ${q[0]} * var(--u));bottom:calc(${q[1]} * var(--u));--d:${q[3]}s;--e:-${q[4]}s"><svg viewBox="0 0 100 100">${q[2]}</svg></div>`).join('')
+    + '<div class="vuelo">' + BRISAS.map((q) => `<div class="brisa" style="bottom:calc(${q[0]} * var(--u));--d:${q[1]}s;--e:-${q[2]}s"></div>`).join('')
     + '<div class="nave"><div class="vaga"><div class="mece"><div class="fuegos">' + ['M100 22C76 2 50 14 0 30 40 28 20 44 48 42 74 56 92 50 100 38z', 'M100 20C70 4 58 20 12 14 40 28 24 34 2 50 50 44 80 58 100 40z', 'M100 24C80 6 40 6 22 22 44 24 30 34 8 38 44 40 70 60 100 36z'].map((d) => `<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path fill="#ff6a1a" d="${d}"/><path fill="#ffd23f" transform="translate(38 11.500) scale(.62)" d="${d}"/><path fill="#fff6d0" transform="translate(68 20) scale(.32)" d="${d}"/></svg>`).join('') + '</div>'
     + [[-9, .9, 0], [5, 1.1, .3], [-3, .8, .5], [9, 1.2, .8], [1, 1, .65]].map((q, k) => `<div class="estela" style="background:${colores[k % 4]};--y:calc(${q[0]} * var(--u));--d:${q[1]}s;--e:-${q[2]}s"></div>`).join('')
     + `<svg class="tabla" viewBox="0 0 100 100">${HUESO}</svg><div class="jinete"></div></div></div></div></div>` + '<div class="nam"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#ffe27a" stroke-width="21" stroke-dasharray="9.3 20.55"/></svg></div>';
@@ -795,6 +810,7 @@ function cargaEtapa(cual) { etapa = cual; paso = 0; tardo.push(cual + ' ' + (per
     supero = false;
     ponRitmo();
     if (llevaba) muestra(tx('¡Uy, se escapó!'));
+    if (acaba) acaba();
   }
   function nace(ahora) { // sale otro premio
     const p = premios.find((q) => q.listo);
@@ -855,51 +871,51 @@ function cargaEtapa(cual) { etapa = cual; paso = 0; tardo.push(cual + ' ' + (per
     dibuja();
   }
   correSola();
-  let seJuega = false, yaArranca = false, ganas = 0, ultimo = 0;
+  let seJuega = false, yaArranca = false, ultimo = 0, acaba = null;
   // Se invita a jugar solo si queda un buen rato de bajada; con todo ya guardado, el juego abre en segundos y no hay tiempo.
   setTimeout(() => { if (vaCarga < .55 && !yaArranca) { seJuega = true; invita.style.opacity = 1; consejos.style.opacity = 0; } }, 700);
-  window.cargaArranca = () => { // lo llama la página justo antes de encender el motor
-    yaArranca = true;
-    seJuega = false;
-    invita.style.opacity = 0;
-    document.getElementById('baja').style.opacity = 0;
-    const jugaba = !sola;
-    cancelAnimationFrame(reloj);
-    reloj = 0;
-    c.classList.add('vuela'); // que se note que cambió, y por qué ya no le hace caso
-    barraSola();
-    if (jugaba) { grito = 0; muestra(tx('¡Carlita salió volando!')); }
-    consejos.style.opacity = jugaba ? 0 : 1;
-    marca.style.opacity = jugaba ? 1 : 0;
-    // El motor espera a que el despegue ya esté en pantalla: lo que no haya salido antes no sale hasta el final.
-    return Promise.race([tresCuadros().then(() => new Promise((si) => setTimeout(si, 250))), new Promise((si) => setTimeout(si, 900))]);
-  };
-  // Ya cargó. Si mientras tanto tocaron varias veces, querían jugar: ahora sí responde, y se entra con el botón o solo, al
-  // rato de no tocar. Si nadie tocó, entra de una.
-  window.cargaSigue = () => {
-    if (ganas < 2) return false;
-    const entra = document.getElementById('entra');
+  // El juego ya bajó y alguien está jugando: sigue hasta que falle, deje de tocar o elija entrar. Encender el motor en plena
+  // carrera se la quitaba de las manos. Fallar apenas aparece el botón no cuenta: que nadie sienta que lo cortaron.
+  const terminaLaCarrera = () => new Promise((listo) => {
+    const entra = document.getElementById('entra'), barra = document.getElementById('barra'), desde = ultimo = performance.now();
+    window.enCarrera = true;
     entra.textContent = tx('Entrar al juego');
     entra.hidden = false;
     c.classList.add('sigue');
-    c.classList.remove('vuela', 'jugando'); // aterriza, y otra vez se juega
-    correSola();
-    entra.addEventListener('click', cargaSale);
-    document.getElementById('barra').style.visibility = 'hidden';
-    consejos.style.opacity = 0;
-    marca.style.opacity = suma ? 1 : 0;
-    invita.style.opacity = suma ? 0 : 1;
-    if (suma) muestra(tx('¡Toca y sigue tu racha!'));
-    seJuega = window.cargaJugando = true; // el juego espera quieto detrás (vista/calentar.gd): así el teléfono es todo de ella
-    ultimo = performance.now();
-    const espera = setInterval(() => { if (performance.now() - ultimo > 6000) { clearInterval(espera); cargaSale(); } }, 500);
-    return true;
+    barra.style.visibility = 'hidden';
+    const fin = () => {
+      clearInterval(espera);
+      acaba = null;
+      window.enCarrera = false;
+      entra.hidden = true;
+      c.classList.remove('sigue');
+      barra.style.visibility = '';
+      listo();
+    };
+    const espera = setInterval(() => { if (document.hidden) ultimo = performance.now(); else if (performance.now() - ultimo > 5000) fin(); }, 500);
+    entra.addEventListener('click', fin, { once: true });
+    acaba = () => { if (performance.now() - desde > 8000) { acaba = null; seJuega = false; setTimeout(fin, 900); } }; // que alcance a ver que se le escapó
+  });
+  window.cargaArranca = async () => { // lo llama la página justo antes de encender el motor
+    yaArranca = true;
+    invita.style.opacity = 0;
+    document.getElementById('baja').style.opacity = 0;
+    if (!sola) await terminaLaCarrera();
+    seJuega = false;
+    cancelAnimationFrame(reloj);
+    reloj = 0;
+    c.classList.add('vuela');
+    barraSola();
+    marca.style.opacity = 0;
+    consejos.style.opacity = 1;
+    // El motor espera a que el despegue ya esté en pantalla: lo que no haya salido antes no sale hasta el final.
+    return Promise.race([tresCuadros().then(() => new Promise((si) => setTimeout(si, 250))), new Promise((si) => setTimeout(si, 900))]);
   };
   c.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button') || c.classList.contains('fuera')) return;
     if (c.classList.contains('toca')) return muerde(musicaDelMordisco());
     ultimo = performance.now();
-    if (!seJuega) return void ganas++; // el teléfono estaba ocupado y recién avisa que tocaron
+    if (!seJuega) return;
     const a = anillos[n % 4];
     a.style.setProperty('--c', colores[n++ % 4]);
     a.animate([{ opacity: 1, transform: `translate(${e.clientX}px,${e.clientY}px) scale(.2)` }, { opacity: 0, transform: `translate(${e.clientX}px,${e.clientY}px) scale(1.4)` }], { duration: 420, easing: 'ease-out' });
@@ -1497,7 +1513,9 @@ const anchoLibre = () => medir()[0], altoLibre = () => medir()[1];
     if (document.getElementById('carga')) return; // al irse, la portada pone su propio fondo
     const todo = [0, 0, 0];
     for (let i = 0; i < A * F; i++) for (let k = 0; k < 3; k++) todo[k] += datos[4 * i + k] / (A * F);
-    if (fondo && (performance.now() - fondoCuando < 600 || todo.every((v, i) => Math.abs(v - fondo[i]) < 6))) return;
+    // Un salto grande (cambió la pantalla) va de inmediato: si el teléfono se traba justo después, no queda el color de la anterior.
+    const salto = fondo ? Math.max(...todo.map((v, i) => Math.abs(v - fondo[i]))) : 255;
+    if (salto < 6 || (salto < 24 && performance.now() - fondoCuando < 600)) return;
     fondo = todo; fondoCuando = performance.now();
     if (!orla) { orla = document.createElement('div'); orla.id = 'orla'; orla.setAttribute('aria-hidden', 'true'); document.body.append(orla); }
     const color = `rgb(${todo.map(Math.round)})`;
@@ -2688,7 +2706,7 @@ window.CAIDA = (() => {
 // Bajar el juego. Cada archivo se pide con su propia huella, así una versión nueva solo baja lo que cambió; el resto
 // ya está guardado en el teléfono. Se guarda de a trozos y solo lo que llegó sano. Si la bajada se corta o se queda
 // quieta, sigue sola desde donde iba, y cerrar el juego a la mitad no pierde lo que ya llegó.
-const HUELLAS = {"motor.bin": "db07e87bc19faff6", "juego.bin": "cd057be9d002f199", "encendido.js": "591f3913fc91841e", "figuras.bin": "57d03d1127298d09", "islas.bin": "b1baac3f2496f510", "arenas.bin": "b5828a8276767aac", "musica_batalla.bin": "846c2cba3fbe3837", "musica_batalla_final.bin": "4191422f91a5d449", "musica_castillo_del_jefe.bin": "2a83ec7bc2476702", "musica_isla.bin": "a96da8eb74a1af46", "musica_mil.bin": "78f5708adf5c3392", "musica_pelea_rey_supremo.bin": "85dbd851694c4749", "musica_ruta.bin": "9d380fbb854b1e1d"}, TROZOS = {"motor.bin": [4012371, "88c1f091e37a1523ff967f6574eaa4f13b160dbb0b0b31b3830e79ea01429f0d"], "juego.bin": [9656636, "a96aac153c5a716529a71af3c90ada3cbf24b292e0f111fc4e59cff177fc277627d2923115bb6ff3d53e72a972ae820dd8bf9af2bd33e1a7c00decfe8acdb2f5e12a7eaa7e1354a44a5c9494a7a39ace"], "encendido.js": [247559, "591f3913fc91841e"], "figuras.bin": [5231944, "fc2bbeca04c6f9ed189edddf8483c2f46fa24421682768f197682646fc97303f4cc63469578ff2bb"], "islas.bin": [4728803, "91f503a1e759f56b5b98793f47e290ae971f6ba49ebcfc28ab327902d0de0b722f882731194f97c5"], "arenas.bin": [9166060, "9710444e9e8add084bb3d1cd61807d7ca4f2e3cbc7d2a23abfaf2c7d118df1f1293dbd79812c9790dc1356549aa39b14193c450d2481f8b752f34ca80d922a0c1ec29636241e46e8"], "musica_batalla.bin": [635128, "846c2cba3fbe3837"], "musica_batalla_final.bin": [865560, "4191422f91a5d449"], "musica_castillo_del_jefe.bin": [818624, "2a83ec7bc2476702"], "musica_isla.bin": [1911440, "eff1090f927f6817f5c02e64756a5686"], "musica_mil.bin": [355384, "78f5708adf5c3392"], "musica_pelea_rey_supremo.bin": [763428, "85dbd851694c4749"], "musica_ruta.bin": [178024, "9d380fbb854b1e1d"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
+const HUELLAS = {"motor.bin": "db07e87bc19faff6", "juego.bin": "0141cd2d4b091787", "encendido.js": "591f3913fc91841e", "figuras.bin": "51b085218bf45eed", "islas.bin": "b1baac3f2496f510", "arenas.bin": "b5828a8276767aac", "musica_batalla.bin": "846c2cba3fbe3837", "musica_batalla_final.bin": "4191422f91a5d449", "musica_castillo_del_jefe.bin": "2a83ec7bc2476702", "musica_isla.bin": "a96da8eb74a1af46", "musica_mil.bin": "78f5708adf5c3392", "musica_pelea_rey_supremo.bin": "85dbd851694c4749", "musica_ruta.bin": "9d380fbb854b1e1d"}, TROZOS = {"motor.bin": [4012371, "88c1f091e37a1523ff967f6574eaa4f13b160dbb0b0b31b3830e79ea01429f0d"], "juego.bin": [9692096, "49d4b2d0aa1385b22a8d4185601a63be314f3a3bc1420f281e3e92feab402d8e388891e8317f01fcf76a6dbeb111f944de9806adeff34271c80bf3a239d2cf8bf7a638b0166794264c66a448847fc3a4"], "encendido.js": [247559, "591f3913fc91841e"], "figuras.bin": [5231414, "b3e05704059456f92a47f57c55a37202a0e56f881836efed2023405892591d1b300ee46535f837eb"], "islas.bin": [4728803, "91f503a1e759f56b5b98793f47e290ae971f6ba49ebcfc28ab327902d0de0b722f882731194f97c5"], "arenas.bin": [9166060, "9710444e9e8add084bb3d1cd61807d7ca4f2e3cbc7d2a23abfaf2c7d118df1f1293dbd79812c9790dc1356549aa39b14193c450d2481f8b752f34ca80d922a0c1ec29636241e46e8"], "musica_batalla.bin": [635128, "846c2cba3fbe3837"], "musica_batalla_final.bin": [865560, "4191422f91a5d449"], "musica_castillo_del_jefe.bin": [818624, "2a83ec7bc2476702"], "musica_isla.bin": [1911440, "eff1090f927f6817f5c02e64756a5686"], "musica_mil.bin": [355384, "78f5708adf5c3392"], "musica_pelea_rey_supremo.bin": [763428, "85dbd851694c4749"], "musica_ruta.bin": [178024, "9d380fbb854b1e1d"]}, TROZO = 1048576, ESPEJO = 'https://raw.githubusercontent.com/johnnygrinder420/spell-battles/main/', CAJA = 'spell-battles';
 const pedir = window.fetch.bind(window);
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const conTope = (p, ms, si) => Promise.race([p, dormir(ms).then(() => si)]); // en algunos iPhone, lo guardado a veces no contesta nunca
